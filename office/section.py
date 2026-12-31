@@ -49,6 +49,8 @@ def belongs_to_walls(parts):
         out += group
     for sign in parts.get("signs", {}).values():
         out += [ob for group in sign.values() for ob in group]
+    for group in parts.get("slats", {}).values():
+        out += group
     for piece in parts["rooms"]:
         if piece.place.piece in rooms.ON_WALL:
             out += [q for ob in piece.parts for q in rooms.family(ob)]

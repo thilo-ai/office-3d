@@ -24,7 +24,7 @@ The flat has been measured since, the furniture has not. The checks below use th
 | 1 | Extendable table | 180 to 220, always extended to 220 (told) | 90 | 77 | melamine-faced MDF, oak and matt cashmere; one wide column (told) | 2 |
 | 1 | Sideboard with doors, built-in LED light | 178 | 44 | 87 | matt cashmere MDF, oak slat finish; open in the middle, two shelves, two small lights (told) | 2 |
 | 8 | Cantilever chair | 45 | 64 | 100 | light warm brown (told) fabric, chrome legs | 2 |
-| 2 | Whiteboard, wall-mounted | 180 | 2 (assumed) | about 120 | white, thin aluminium frame | 2 |
+| 2 | Whiteboard, wall-mounted | 180 | 2 (assumed) | about 120 | white, thin aluminium frame, pen tray | 2 |
 | 1 | Laser printer, stands on the sideboard | about 40 | about 40 | 30 | white | 2 |
 | 1 | Kitchen block with appliances, see below | 276 | 60 (assumed) | 242 to the top of the wall units | fronts tortora (warm grey-beige), matt; body fango; dark worktop; short metal handles | 3 |
 | 1 | Fridge-freezer, free-standing | 70 | about 67 | 203 | brushed stainless steel; tall door above, freezer door below, split at 68 (drawn); no visible handles; small dark display on the upper door | 3 |
@@ -112,6 +112,7 @@ The order does not say how the extension is fixed to the top.
 - **Monitors on the desks of 120:** two monitors in a straight line are 61 + 61 = 122, which is 2 too wide. Turned inwards by 15 degrees they take about 119 with their thickness, and fit. They are turned inwards on all desks (told).
 - **Riser and laptop:** 25 + 24 = 49 of the 80 depth. They fit one behind the other.
 - **TV:** 145 on the plain wall of 198 (measured) in the meeting room. It fits.
+- **Oak slats behind the TV:** 198 wide and 261 high, 5.2 m². Not ordered yet. In the model they are 2.1 thick.
 - **Printer on the sideboard:** about 40 deep on 44. It fits.
 - **Seats:** the cantilever chair is 30 below its table (77), the bar stool 30 below the bar table (105). Both are usual.
 

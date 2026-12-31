@@ -24,6 +24,7 @@ VIEWS = {
     "glass kitchen closed": show.GLASS_KITCHEN, "glass kitchen open": show.GLASS_KITCHEN, "glass above": show.GLASS_ABOVE,
     "signs front": show.SIGNS_FRONT, "signs side": show.SIGNS_SIDE,
     **{room: show.orbit(*view) for room, view in show.ROOM_VIEWS.items()},
+    "tv wall": show.TV_VIEW, **{"board " + room: view for room, view in show.BOARD_VIEWS.items()},
     "cover": show.COVER_VIEW, "terrace": show.eye(-60, 560, -20, 6), "terrace view": show.eye(-120, 200, -90, 4),
 }
 

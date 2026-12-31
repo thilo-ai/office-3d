@@ -9,10 +9,10 @@ import time
 import bpy
 from mathutils import Vector
 
-from office import flat, glass_wall, kitchen, looks, outside, rooms, section, signs
+from office import flat, glass_wall, kitchen, looks, outside, rooms, section, signs, slats
 from office.flat import L
 from office.mesh import P, TAG
-from office.sizes import AHEAD, EYE, SIGN_TOP, SIGNS
+from office.sizes import AHEAD, EYE, SIGN_TOP, SIGNS, SLATS
 
 OLD = "old "                               # names of what an earlier build has left
 WATTS = 15.0
@@ -40,7 +40,7 @@ def make(furnished=True, divided=True, signed=True, filled=False):
     """The whole model as it is at the end. Gives back its parts by name.
 
     Without furniture: the empty flat. Not divided: without the glass wall. Not signed: without the signs.
-    Filled: with desks, chairs, tables and plants in all rooms.
+    Filled: with desks, chairs, tables and plants in all rooms, and with the slats on the TV wall.
     """
     clear()
     scene = bpy.data.scenes[0]
@@ -77,6 +77,8 @@ def make(furnished=True, divided=True, signed=True, filled=False):
             p["signs"] = signs.make(m)
         if filled:
             p["rooms"] = rooms.make(m)
+            p["slats"] = slats.make(m)
+            p["skirting"][2].hide_render = p["skirting"][2].hide_viewport = True
     return p
 
 
@@ -286,7 +288,7 @@ def build():
     for i, (frame, glass) in enumerate(p["windows"]):
         moves += [(18.8 + i * 0.25, 0.7, drop(ob)) for ob in (frame, glass) if ob]
     one_by_one(20.8, 0.8, 2.2, [s.show for s in p["oak"]])
-    one_by_one(24.6, 0.3, 0.6, [rise(p["skirting"][0])])
+    one_by_one(24.6, 0.3, 0.6, [rise(p["skirting"][0]), rise(p["skirting"][2])])
     one_by_one(25.0, 0.45, 1.2, [s.show for s in p["tiles"] + [p["terrace_floor"]]])
     one_by_one(26.0, 0.3, 0.8, [rise(p["skirting"][1])] + [rise(o) for o in p["wall_tiles"]])
     one_by_one(28.4, 0.16, 0.7, [drop(o) for o in p["fixtures"]])
@@ -457,6 +459,41 @@ def build_rooms():
         keys += [(t, orbit(*view)), (t + seconds - 1.6, orbit(view[0], view[1], view[2], view[3] - 8, view[4], view[5], view[6]))]
         t += seconds
     yield from play(moves, Camera(keys + [(t + 0.8, HOME), (t + 2.6, HOME)]))
+
+
+# ---- the TV wall and the whiteboards ------------------------------------------------------------
+TV_VIEW = eye(1552, 452, 262, 1, 150, 60)                     # from the window; before and after are seen from here
+BOARD_VIEWS = {"meeting room": eye(1235, 590, 21, 11, 208, 40), "office for three": eye(1232, 268, 28, 9, 195, 40)}
+
+
+def build_tv_wall():
+    """The wall as it was, then the slats behind the TV, seen from one place; then both boards. About 34 seconds."""
+    p = make(filled=True)
+    dress_window()
+    pieces = p["rooms"]
+    old = p["skirting"][2]
+    old.hide_viewport = old.hide_render = False
+    tv = next(q.holder for q in pieces if q.place.piece == "tv")
+    end = tv.location.x
+
+    def tv_moves(k):                                          # on the bare wall, out into the room, back onto the slats
+        t = k * 11.4
+        out = soft(min(t / 1.2, 1)) - soft(min(max(t - 10.0, 0) / 1.4, 1))
+        tv.location.x = end - SLATS["depth"] / 100 * (1 - soft(min(t / 1.2, 1))) + 0.6 * out
+
+    def old_goes(k):
+        old.scale = (1, 1, 1 - soft(k)) if k < 1 else (0, 0, 0)
+    moves = [(3.0, 11.4, tv_moves), (3.6, 0.7, old_goes)]
+    moves += [(4.2, 0.8, rise(ob)) for ob in p["slats"]["back"]]
+    moves += [(4.6 + i * 0.16, 0.7, rise(ob)) for i, ob in enumerate(p["slats"]["slats"])]
+    for room, t in (("meeting room", 20.6), ("office for three", 29.0)):
+        moves.append((t, 1.1, arrive(next(q for q in pieces if q.place.piece == "whiteboard" and q.place.room == room))))
+    turned = lambda v, a: (*v[:3], v[3] + a, *v[4:])
+    yield from play(moves, Camera([
+        (0.0, turned(TV_VIEW, -360)), (17.4, turned(TV_VIEW, -360)),
+        (20.6, BOARD_VIEWS["meeting room"]), (24.8, BOARD_VIEWS["meeting room"]),
+        (26.9, orbit(1342, 290, 60, 24, 66, 9.0, 46)),
+        (29.2, BOARD_VIEWS["office for three"]), (34.0, BOARD_VIEWS["office for three"])]))
 
 
 ABOVE = orbit(MID[0] - 5, MID[1], 0, 0, 83, 17.4, 62)         # everything, almost straight from above

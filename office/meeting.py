@@ -200,17 +200,38 @@ def printer(m):
 
 # ---- on the wall: y = 0 is the wall ------------------------------------------------------------------
 def whiteboard(m):
+    """A white board in a frame of aluminium, with a tray for the pens on its lower edge."""
     q = WHITEBOARD
     w, h, d, f, z = q["width"] / 2, q["high"], q["depth"], q["frame"], q["above"]
-    me = Mesh("whiteboard", m["board"], m["alu"], m["marks"])
+    me = Mesh("whiteboard", m["board"], m["board_frame"], m["dark"])
     me.box(-w + 0.4, 0, z + 0.4, w - 0.4, d - 0.8, z + h - 0.4)
-    bar = [(0, 0), (d, 0), (d, f * 0.7), (d - 0.4, f), (0, f)]                     # out of the wall, inwards
+    bar = [(0, 0), (d, 0), (d, f * 0.8), (d - 0.4, f), (0, f)]                     # out of the wall, inwards
     corner = lambda y, k, x_, z_: (x_ * (w - k), y, z + h / 2 + z_ * (h / 2 - k))
     turns = [(-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)]
     me.rings([[corner(y, k, *q_) for y, k in bar] for q_ in turns], 1, (False, False))
-    for x_, z_ in turns[:4]:                                                       # the caps on the corners
-        me.rings([[(x_ * (w - 1.55) + u, y, z + h / 2 + z_ * (h / 2 - 1.55) + v) for u, v in rounded(3.1, 3.1, 0.9)] for y in (0, d + 0.0)], 2)
-    return [me.object((0, 0, z + h / 2), smooth=30)]
+    c = f + 0.9                                                                    # the caps on the corners
+    for x_, z_ in turns[:4]:
+        me.rings([[(x_ * (w - c / 2) + u, y, z + h / 2 + z_ * (h / 2 - c / 2) + v) for u, v in rounded(c, c, 0.9)] for y in (0, d + 0.15)], 2)
+    board = me.object((0, 0, z + h / 2), smooth=30)
+
+    long, out, lip = q["tray"]
+    t = long / 2
+    tray = Mesh("whiteboard tray", m["board_frame"], m["dark"])
+    shape = [(d, 0), (out, 0), (out, lip), (out - 0.3, lip), (out - 0.3, 0.3), (d, 0.3)]
+    tray.rings([[(x, y, z + v) for y, v in shape] for x in (-t + 0.4, t - 0.4)])
+    for x in (-t, t - 0.4):
+        tray.box(x, d, z, x + 0.4, out, z + lip, 1)
+    pens = Mesh("whiteboard pens", m["white"], m["pen_black"], m["pen_blue"], m["pen_red"], m["pen_green"], m["felt"], m["cashmere"])
+    y, r = (d + out - 0.3) / 2, 0.85
+    for k in range(4):
+        x = -34 + 16 * k
+        pens.tube([(x, y, z + 0.32 + r), (x + 8.6, y, z + 0.32 + r)], r, 0, 16)
+        pens.tube([(x + 8.6, y, z + 0.32 + r), (x + 13.2, y, z + 0.32 + r)], r + 0.02, k + 1, 16)
+    pens.box(34, y - 1.8, z + 0.32, 46, y + 1.8, z + 1.3, 5)                       # the eraser
+    pens.box(34, y - 1.8, z + 1.3, 46, y + 1.8, z + 3.2, 6)
+    fix(tray.object((0, d, z), smooth=30), board)
+    fix(pens.object((0, y, z), smooth=40), board)
+    return [board]
 
 
 def tv(m):

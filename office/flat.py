@@ -9,7 +9,7 @@ import bpy
 from office.mesh import P, Mesh, on_wall, oval
 from office.sizes import (BIG_GLASS_TOP, CEILING, COOLER_H, COVER_HOLES, DOOR_H, FACADE, LOW_PANE, NARROW_PART, OUTLET,
                           OUTDOOR_UNIT, OUTER_WALL, PARAPET, PLANK, RADIATOR_H, RAILING, SILL,
-                          SIZES, SKIRTING, SMALL_GLASS_TOP, TERRACE_DOOR, TILE, TILES, WATER, WINDOW_TOP, fixtures, lamps,
+                          SIZES, SKIRTING, SLATS, SMALL_GLASS_TOP, TERRACE_DOOR, TILE, TILES, WATER, WINDOW_TOP, fixtures, lamps,
                           layout, openings)
 
 L = layout()
@@ -330,8 +330,10 @@ def terrace_floor(m):
 
 
 def skirtings(m):
+    """White, stone, and the part that goes away when the slats come on the TV wall."""
     high, thick = SKIRTING
     white, stone = Mesh("skirting", m["paint"]), Mesh("tile skirting", m["kitchen_skirting"])
+    slats = Mesh("skirting behind the slats", m["paint"])
     dry = [r for r in Cells.SEEDS if r not in Cells.WET]
     for x0, y0, x1, y1, looks, there in CELLS.edges(dry):
         glass_door = there == "glass" and x0 < 1
@@ -342,8 +344,13 @@ def skirtings(m):
         me = stone if is_tiled(x + dx, y + dy) else white
         bx = sorted((x0, x1 + dx * thick)) if dx else (x0, x1)
         by = sorted((y0, y1 + dy * thick)) if dy else (y0, y1)
+        if looks == "E" and x0 == L["meet_x"] and y > L["bath2_wall"]:
+            me = slats
+        elif looks == "N" and x0 == L["meet_x"] and y0 == L["south"]:              # the corner: the slats need their depth
+            slats.box(x0, by[0], 0, x0 + SLATS["depth"], by[1], high)
+            bx = (x0 + SLATS["depth"] + 0.1, x1)
         me.box(bx[0], by[0], 0, bx[1], by[1], high)
-    return [white.object(), stone.object()]
+    return [white.object(), stone.object(), slats.object((L["meet_x"], L["south"], 0))]
 
 
 def wall_tiles(m):
@@ -601,7 +608,7 @@ def small_things(m):
     plate(215, L["y_big"], "S", 110, 16)
     plate(290, L["y_big"], "S", 112, hole=False)
     plate(300, 0, "S", 30, 16)
-    plate(L["ex"] + 330, 0, "S", 100, hole=False)
+    plate(L["ex"] + 330, 0, "S", 73, hole=False)                 # from the photo, with the sill of 61 as the scale
     plate(L["ex"] + 330, 0, "S", 30, 16)
     plate(L["meet_x"] + 330, s, "N", 100, hole=False)
     plate(L["meet_x"] + 330, s, "N", 30, 16)
