@@ -435,10 +435,13 @@ def basin(m, name, box, mirror):
     return me.object((cx, cy, 0), smooth=35)
 
 
+def wc(m):
+    """The WC as found. In the finished office a server room is there instead."""
+    return [basin(m, "WC cabinet", FIX["wc_cabinet"], "W"), toilet(m, "WC toilet", FIX["wc_tank"], FIX["wc_bowl"], (0, 1))]
+
+
 def bathrooms(m):
     f, made = FIX, []
-    made.append(basin(m, "WC cabinet", f["wc_cabinet"], "W"))
-    made.append(toilet(m, "WC toilet", f["wc_tank"], f["wc_bowl"], (0, 1)))
     made.append(toilet(m, "bathroom 1 toilet", f["bath1_tank"], f["bath1_bowl"], (1, 0)))
     made.append(basin(m, "bathroom 1 basin", f["bath1_basin"], "N"))
     # bathtub

@@ -20,6 +20,7 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 | `office/slats.py` | the oak slats behind the TV, on the whole wall from floor to ceiling |
 | `office/signs.py` | the two signs on the long wall, cut from their drawings |
 | `office/pictures.py` | the pictures on the walls, one of them in an oak frame |
+| `office/server_room.py` | the server room instead of the WC: floor, rack, cooling unit, hoses and vent |
 | `office/desks.py` | the desk with riser, monitors and laptop; the screens show the code of this repository |
 | `office/chairs.py` | the office chair, the brown meeting chair, the bar stool |
 | `office/meeting.py` | the meeting table, the sideboard, the printer, the whiteboard, the TV, and the bar table |
@@ -40,6 +41,7 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 - Everything moves in, room by room: `office/send.sh rooms_build` (about 37 seconds). Then the walls cut at 120, from above, all doors open and close: `office/send.sh rooms_above` (about 34 seconds).
 - The oak slats behind the TV, before and after from one place, and then both whiteboards: `office/send.sh tv_wall_build` (about 34 seconds).
 - The pictures on the walls, one after another: `office/send.sh pictures_build` (about 35 seconds). The files are not in this repository: put them in a folder and name it in `OFFICE_PICTURES`. Without them the walls stay empty.
+- The WC becomes a server room, seen from above and then from just inside the door: `office/send.sh server_room_build` (about 38 seconds).
 - Small pictures without a window: `Blender -b --factory-startup -P office/preview.py -- FOLDER above terrace walk:9.5`. For the furniture: `catalogue`, or one piece, such as `"piece:office chair"`
 - Checks: `python3 -m unittest`, and `Blender -b --factory-startup -P tests/check_model.py`, which measures the finished model with rays and compares it with the tape, the kitchen with its drawing, the glass wall with its opening, and the signs with their places. `tests/check_furniture.py`, run the same way, measures every piece of furniture and compares it with our list. `tests/check_rooms.py` checks that nothing touches in the rooms, that every door opens, and prints the free widths.
 
@@ -63,5 +65,7 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 - TV wall: told are oak slats on the whole free wall, 198 wide, from floor to ceiling. Ours: 50 slats, 2.7 wide and 1.3 apart, on black felt, 2.1 thick together. The skirting on this wall goes away.
 - Whiteboards: told are the places, a visible frame and a pen tray. Ours: the frame 2.5 wide in dark aluminium, the tray 120 long and 5 deep, and the lower edge at 90, so that the switch in the office for three stays free. That switch is about 73 high, measured in the photo.
 - Pictures: sizes, rooms, walls, the gap of 4, the light oak frame of 3, and the middle at 155 in the big and the small office are told. Ours: the other heights, the exact places, 2 deep without a frame, the frame 2.5 deep. The frame goes around the 48 × 36, so it is 54 × 42 outside. Two files have slightly other proportions than told, so about 1 % is cut off at two sides; nothing is stretched.
+- Server room: told are the rack of 18 units, 60 deep, where the toilet was, what is in it, the free-standing cooling unit, the anti-static floor over the tiles, and that the door opens inwards. **The vent is assumed**: its place, height and size must be measured; a sign beside it says so. Assumed too: the rack 60 wide and 95 high, the unit 40 × 36 × 75, the hoses. Ours: the order in the rack, its open front, 12 free behind it, the unit beside it.
+- The empty flat still shows the WC as found.
 - Terrace doors: the leaves of the small office open 85 degrees, so that they pass the radiator. The north leaf of the big one is fixed, the south one slides.
 - Plants: the kinds and the pots are ours, a fiddle-leaf fig of 160 and a snake plant of 50.

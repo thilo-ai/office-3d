@@ -26,6 +26,8 @@ VIEWS = {
     **{room: show.orbit(*view) for room, view in show.ROOM_VIEWS.items()},
     "tv wall": show.TV_VIEW, **{"board " + room: view for room, view in show.BOARD_VIEWS.items()},
     **{"picture " + room: view for room, view in show.PICTURE_VIEWS.items()},
+    "server room above": show.SERVER_ABOVE, "server room above open": show.SERVER_ABOVE,
+    "server room hall open": show.SERVER_HALL, "server room": show.SERVER_ROOM, "server room vent": show.SERVER_VENT,
     "cover": show.COVER_VIEW, "terrace": show.eye(-60, 560, -20, 6), "terrace view": show.eye(-120, 200, -90, 4),
 }
 
@@ -84,6 +86,10 @@ def flat(folder, names):
         else:
             view = walk.at(float(name.split(":")[1])) if name.startswith("walk:") else VIEWS[name]
         glass_wall.slide_door(parts["glass wall"]["door"], 1 if name.endswith(" open") else 0)
+        show.server_door(parts)(1 if name.endswith(" open") else 0)
+        lamps = [body for body, _, _ in parts["lamps"]]
+        for body in lamps:                                    # from above it would hide the small room
+            body.hide_render = name.startswith("server room above")
         picture(cam, view, folder, name)
 
 

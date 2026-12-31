@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 
 from office.sizes import (AREAS, CALC, CEILING, DIAGONAL_SMALL_OFFICE, DOOR_CLEAR, DRAWN,
-                          HEIGHTS, PLAN, SIZES, TAPE, TILES, WATER, layout)
+                          HEIGHTS, PLAN, SIZES, TAPE, TILES, VENT, WATER, layout, server_room)
 from office.sizes import fixtures as places
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
@@ -116,8 +116,12 @@ def fixtures(d, p):
     """Sanitary ware, radiators and air conditioners, light, only for orientation."""
     thin = dict(fill="#f1f2f4", stroke="#b5bac1", width=1)
     f = places(p)
-    for name, corner in (("wc_cabinet", 0), ("wc_tank", 0), ("wc_bowl", 16),
-                         ("bath1_tank", 0), ("bath1_bowl", 16), ("bath1_basin", 0),
+    room = server_room(p)                                   # instead of the WC
+    for name, corner in (("rack", 0), ("unit", 4)):
+        d.rect(room[name], extra=f'rx="{corner}"' if corner else "", **thin)
+    x = p["x_wc"] + VENT["x"]
+    d.rect((x - VENT["plate"] / 2, 31, x + VENT["plate"] / 2, 37), "#ffd33d", INK, 0.8)
+    for name, corner in (("bath1_tank", 0), ("bath1_bowl", 16), ("bath1_basin", 0),
                          ("bathtub", 6), ("bathtub_inside", 12), ("shower", 0)):
         d.rect(f[name], extra=f'rx="{corner}"' if corner else "", **thin)
     d.line(*f["shower_glass"], "#5b9bbf", 3)
@@ -181,7 +185,13 @@ def draw():
     d.room(300, 372, "Big office", "31.2 m² with the kitchen")
     d.room(1335, 118, "Office for three", "12.7 m², was 13.4")
     d.room(1335, 440, "Meeting room", "13.6 m², was 14.2")
-    d.room(559, 108, "WC", "", 14)
+    d.room(516, 138, "Server", "", 13)
+    d.room(516, 153, "room", "", 13)
+    d.text(p["x_wc"] + 60, 22, "vent: assumed", 11, "#59606a", halo=False)
+    sr = server_room(p)
+    for name, words in (("rack", "rack"), ("unit", "cooling")):
+        box = sr[name]
+        d.text((box[0] + box[2]) / 2, (box[1] + box[3]) / 2 + 4, words, 10, "#59606a", halo=False)
     d.room(960, 72, "Bathroom 1", "", 14)
     d.room(962, 516, "Bathroom 2", "", 14)
     d.room(700, 158, "Hallway", "", 14)

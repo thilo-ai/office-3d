@@ -12,7 +12,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from office import rooms, show                                                          # noqa: E402
+from office import rooms, server_room, show                                                          # noqa: E402
 from office.mesh import P                                                                # noqa: E402
 from office.sizes import AHEAD, BACKWARDS, COUNT, PICTURE_FRAME, PICTURES, SPARE         # noqa: E402
 
@@ -77,6 +77,7 @@ fixed = {"walls": parts["walls"], "frames": parts["frames"], "skirting": parts["
          "glass wall": [ob for group in parts["glass wall"].values() for ob in group], "fixtures": parts["fixtures"],
          "slats": [ob for group in parts["slats"].values() for ob in group],
          "signs": [ob for sign in parts["signs"].values() for group in sign.values() for ob in group]}
+fixed["server room"] = server_room.objects(parts["server room"])
 fixed = {name: tree(group) for name, group in fixed.items()}
 touching = [(label(q), name) for q, a in zip(pieces, trees) for name, b in fixed.items()
             if a.overlap(b) and not (q.place.piece in rooms.ON_WALL and name in ("walls", "slats"))]
@@ -100,7 +101,7 @@ for q in PICTURES:
             f"from {min(v.z for v in box):.1f} to {max(v.z for v in box):.1f} above the floor")
 
 # ---- every door opens and closes
-others = [("radiators", fixed["radiators"]), ("fixtures", fixed["fixtures"]), ("kitchen", fixed["kitchen"])]
+others = [("radiators", fixed["radiators"]), ("fixtures", fixed["fixtures"]), ("kitchen", fixed["kitchen"]), ("server room", fixed["server room"])]
 others += [(label(q), t) for q, t in zip(pieces, trees)] + [("picture " + name, t) for name, t in hung.items()]
 for i, name in enumerate(DOOR_NAMES):
     hits = set()
@@ -109,6 +110,12 @@ for i, name in enumerate(DOOR_NAMES):
         leaf = tree(DOOR_OBJECTS[i])
         hits |= {what for what, t in others if leaf.overlap(t)}
     say(not hits, f"door {name} opens and closes freely", sorted(hits) or "")
+rack = [ob.matrix_world @ v.co * 100 for ob in parts["server room"]["rack"] for v in ob.data.vertices]
+leaf, front, nearest = parts["doors"][DOOR_NAMES.index("leaf WC")][0], max(-v.y for v in rack), 1e9
+for step in range(91):
+    move(step / 90, DOOR_NAMES.index("leaf WC"))
+    nearest = min([nearest] + [-v.y - front for v in (leaf.matrix_world @ q.co * 100 for q in leaf.data.vertices) if v.x < L["x_wc_e"]])
+say(nearest > 5, f"door of the server room, with its handle, to the front of the rack: {nearest:.1f} cm")
 move(1.0)
 open_trees = [tree(group) for group in DOOR_OBJECTS]
 pairs = [(DOOR_NAMES[i], DOOR_NAMES[j]) for i in range(len(doors)) for j in range(i) if open_trees[i].overlap(open_trees[j])]

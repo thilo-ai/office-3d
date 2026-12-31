@@ -3,8 +3,8 @@ import io
 import unittest
 
 from office import svg
-from office.sizes import (BETWEEN_DESKS, BLOCK, BOARD_AT, CEILING, COUNT, DESK, FILLER, FRIDGE, GLASS_WALL, MONITOR, PICTURES, RISER, SIGN_TOP, SIGNS, SIZES, SLATS, SPARE, TAPE, TV, UNITS,
-                          UPPER, WHITEBOARD, fixtures, glass_wall, kitchen, layout, pictures, rooms)
+from office.sizes import (BETWEEN_DESKS, BLOCK, BOARD_AT, CEILING, COUNT, DESK, FILLER, FRIDGE, GLASS_WALL, MONITOR, PICTURES, RISER, SIGN_TOP, SIGNS, SERVER_RACK, SERVER_UNITS, SIZES, SLATS, SPARE, TAPE, TV, UNITS,
+                          UPPER, WHITEBOARD, fixtures, glass_wall, kitchen, layout, openings, pictures, rooms, server_room)
 
 L = layout()
 
@@ -118,6 +118,23 @@ class PlanGivesBackTheTape(unittest.TestCase):
         self.assertEqual(places["small office"][0], sum(L["door"]) / 2)
         for name, (_, _, z, _) in places.items():
             self.assertLess(z + size[name][1] / 2, CEILING - 30, name)
+
+
+    def test_the_server_room_fits(self):
+        place, r = server_room(L), SERVER_RACK
+        self.assertEqual((r["units"], place["rack"][3] - place["rack"][1]), (18, 60))              # told
+        self.assertEqual(sum(units for _, units in SERVER_UNITS), r["units"])
+        self.assertEqual(sum(2 for kind, _ in SERVER_UNITS if kind == "computers"), 4)             # told
+        self.assertLessEqual(r["first"] + r["units"] * r["unit"], r["high"])
+        door = next(d for d in openings(L) if d["name"] == "WC")
+        self.assertEqual((door["to"], door["hinge"]), (-1, 0))                                     # inwards, as found
+        for name in ("rack", "unit"):
+            x0, y0, x1, y1 = place[name]
+            self.assertGreater(x0, L["x_wc"])
+            self.assertLess(x1, L["x_wc_e"])
+            self.assertGreater(y0, 34)
+            self.assertLess(y1, door["clear"][0] - 6.5)                                            # the handle of the open door
+        self.assertLess(place["unit"][2], place["rack"][0])
 
 
 class DrawingsAreReadRight(unittest.TestCase):
