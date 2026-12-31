@@ -3,8 +3,8 @@ import io
 import unittest
 
 from office import svg
-from office.sizes import (BLOCK, CEILING, FILLER, FRIDGE, GLASS_WALL, SIGN_TOP, SIGNS, SIZES, TAPE, UNITS, UPPER, fixtures,
-                          glass_wall, kitchen, layout)
+from office.sizes import (BETWEEN_DESKS, BLOCK, CEILING, COUNT, DESK, FILLER, FRIDGE, GLASS_WALL, SIGN_TOP, SIGNS, SIZES, SPARE, TAPE, UNITS, UPPER,
+                          fixtures, glass_wall, kitchen, layout, rooms)
 
 L = layout()
 
@@ -76,6 +76,16 @@ class PlanGivesBackTheTape(unittest.TestCase):
         self.assertGreater(cube[0], thilo[1])                               # seen from the room: Thilo on the right
         self.assertLess(cube[1], L["short_x"])
         self.assertLess(SIGN_TOP, CEILING)
+
+    def test_everything_moves_in(self):
+        places = rooms(L)
+        for piece, count in COUNT.items():
+            self.assertEqual(sum(q.piece == piece for q in places), count - SPARE.get(piece, 0), piece)
+        self.assertEqual({(room, sum(q.room == room and q.piece.startswith("desk") for q in places))
+                          for room in ("big office", "small office", "office for three")},
+                         {("big office", 6), ("small office", 2), ("office for three", 3)})         # told
+        north, south = ({q.y for q in places if q.piece == "desk 120" and q.faces == side} for side in "NS")
+        self.assertEqual(min(south) - max(north) - DESK["depth"], BETWEEN_DESKS)
 
 
 class DrawingsAreReadRight(unittest.TestCase):

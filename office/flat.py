@@ -9,7 +9,7 @@ import bpy
 from office.mesh import P, Mesh, on_wall, oval
 from office.sizes import (BIG_GLASS_TOP, CEILING, COOLER_H, COVER_HOLES, DOOR_H, FACADE, LOW_PANE, NARROW_PART, OUTLET,
                           OUTDOOR_UNIT, OUTER_WALL, PARAPET, PLANK, RADIATOR_H, RAILING, SILL,
-                          SIZES, SKIRTING, SMALL_GLASS_TOP, TILE, TILES, WATER, WINDOW_TOP, fixtures, lamps,
+                          SIZES, SKIRTING, SMALL_GLASS_TOP, TERRACE_DOOR, TILE, TILES, WATER, WINDOW_TOP, fixtures, lamps,
                           layout, openings)
 
 L = layout()
@@ -130,12 +130,16 @@ def doors(m):
             ob = leaf(m, d["name"], abs(end - hinge), 1 if turn > 0 else -1).object()
             ob.location = P(*at)
             ob.rotation_euler.z = closed
+            ob["wide open"] = closed + turn
             made.append((ob, closed, closed + turn if d["open"] else closed))
     return made
 
 
 def windows(m):
-    """Black frames with glass. Each window is one frame, and one glass that does not make shadows."""
+    """Black frames with glass. Each window is one frame, and one glass that does not make shadows.
+
+    The doors to the terrace open, so each of their leaves is a pair of its own, and its glass hangs on it.
+    """
     made = []
 
     def window(name, box, z0, z1, parts, slide=False, handle=None):
@@ -146,28 +150,44 @@ def windows(m):
         gl.solid = False
         t = 5
 
-        def bars(a0, a1, b0, b1, w, x, thick):
-            fr.box(x, a0, b0, x + thick, a0 + w, b1)
-            fr.box(x, a1 - w, b0, x + thick, a1, b1)
-            fr.box(x, a0 + w, b0, x + thick, a1 - w, b0 + w)
-            fr.box(x, a0 + w, b1 - w, x + thick, a1 - w, b1)
-        bars(y0, y1, z0, z1, t, f0, 8)
+        def bars(me, a0, a1, b0, b1, w, x, thick):
+            me.box(x, a0, b0, x + thick, a0 + w, b1)
+            me.box(x, a1 - w, b0, x + thick, a1, b1)
+            me.box(x, a0 + w, b0, x + thick, a1 - w, b0 + w)
+            me.box(x, a0 + w, b1 - w, x + thick, a1 - w, b1)
+        bars(fr, y0, y1, z0, z1, t, f0, 8)
+        o = ((x0 + x1) / 2, (y0 + y1) / 2, z0)
+
+        def pair(frame, glass, origin, handle_at=None):
+            if handle_at:
+                hx = f0 + 8.5 if inside else f0 - 0.5
+                way, y = 1 if inside else -1, y0 + handle_at * (y1 - y0)
+                zc = 105 if z0 == 0 else 150
+                frame.tube([(hx, y, zc), (hx + way * 4, y, zc), (hx + way * 4.5, y, zc - 12)], 1.0, 1)
+            g = glass.object(origin)
+            g.visible_shadow = False
+            made.append((frame.object(origin), g))
+            return made[-1]
         for i, (a0, a1, b0, b1) in enumerate(parts):
             x = f0 + (4 if slide and i else 0) - 0.5
             a0, a1 = y0 + t - 1 + a0 * (y1 - y0 - 2 * t + 2), y0 + t - 1 + a1 * (y1 - y0 - 2 * t + 2)
-            bars(a0, a1, b0, b1, 6.5, x, 5 if slide else 9)
             gx = x + 2.5
-            gl.quad((gx, a0 + 6, b0 + 6), (gx, a1 - 6, b0 + 6), (gx, a1 - 6, b1 - 6), (gx, a0 + 6, b1 - 6))
-        if handle:
-            hx = f0 + 8.5 if inside else f0 - 0.5
-            way = 1 if inside else -1
-            y = y0 + handle * (y1 - y0)
-            zc = 105 if z0 == 0 else 150
-            fr.tube([(hx, y, zc), (hx + way * 4, y, zc), (hx + way * 4.5, y, zc - 12)], 1.0, 1)
-        o = ((x0 + x1) / 2, (y0 + y1) / 2, z0)
-        g = gl.object(o)
-        g.visible_shadow = False
-        made.append((fr.object(o), g))
+            one = Mesh(f"door {name}", m["black"], m["steel"]) if inside else fr
+            pane = Mesh(f"door glass {name}", m["glass"]) if inside else gl
+            pane.solid = False
+            bars(one, a0, a1, b0, b1, 6.5, x, 5 if slide else 9)
+            pane.quad((gx, a0 + 6, b0 + 6), (gx, a1 - 6, b0 + 6), (gx, a1 - 6, b1 - 6), (gx, a0 + 6, b1 - 6))
+            if slide:
+                leaf_, clear = pair(one, pane, ((x0 + x1) / 2, (a0 + a1) / 2, z0))
+                if i:                                         # it slides to the north, in front of the fixed one
+                    leaf_["slides"] = clear["slides"] = (a0 - (y0 + t - 1)) / 100
+            elif inside:                                      # hinged at the wall; the first one turns the other way
+                for ob in pair(one, pane, (x + 9, (a0, a1)[i], z0), handle if i else None):
+                    ob["wide open"] = math.radians(TERRACE_DOOR) * (1, -1)[i]
+        if inside:
+            made.append((fr.object(o), None))
+        else:
+            pair(fr, gl, o, handle)
 
     small, big, three, meet = L["glass"]
     k = NARROW_PART

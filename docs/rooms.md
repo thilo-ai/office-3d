@@ -1,0 +1,57 @@
+# Everything in the rooms
+
+Measured on the finished model with `tests/check_rooms.py`. All sizes are in centimetres. The places are in `office/sizes.py`.
+
+The office chairs are pushed 20 under the desk, as when somebody works there. The meeting chairs are pushed in until their frame meets the foot plate of the table. That is only 12, and the size of the plate (100 × 64) is read from a photo.
+
+## Where everything stands
+
+| Room | Pieces |
+|---|---|
+| Big office | six desks of 120 in two rows of three, face to face, 5 apart; six office chairs |
+| Kitchen | bar table and four stools between the kitchen and the wall with the fridge |
+| Small office | two desks of 140, face to face, 5 apart, short ends at the outside wall; two office chairs |
+| Office for three | one desk of 140 at the hallway wall next to the door, two at the wall to the meeting room; three office chairs; a whiteboard |
+| Meeting room | table, eight chairs, sideboard in the corner by the window with the printer on it, TV, a whiteboard |
+| Plants | tall: beside the fridge, office for three; low: small office, meeting room |
+
+The twelfth office chair is a spare and is not drawn.
+
+## Behind the chairs
+
+| Place | Free |
+|---|---|
+| Big office, north row | 64 |
+| Big office, south row | 62, and 57 at the radiator |
+| Small office, chair on the terrace side | 100; 36 when the terrace doors stand open |
+| Small office, chair on the door side | 118 |
+| Office for three, desk at the hallway wall | 264 |
+| Office for three, the other two | 155, and 81 to the plant |
+| **Meeting room, north side** | **32** to the whiteboard |
+| **Meeting room, south side** | **34** to the sideboard, 79 beside it |
+| Bar stools | 61 to the glass wall, 83 to the kitchen |
+
+## Passages
+
+| Place | Free |
+|---|---|
+| Big office, terrace doors to the desks | 67 |
+| Big office, desks to the glass wall | 68; 64 when its door is open |
+| Kitchen, stools to the worktop | 83 |
+| Kitchen, in front of the hob | 98 |
+| Kitchen, bar table to the wall of the WC | 119 |
+| Small office, below the desks | 65 |
+| Office for three, way in | 86 beside the open door |
+| Meeting room, TV to the table | 111 |
+| Meeting room, table to the radiator | 108 |
+| Meeting room, way in beside bathroom 2 | 107 |
+| Hallway | 107; about 44 while the storage stands open |
+
+## Doors and radiators
+
+- All room doors, the terrace doors and the glass door open and close without touching anything. All can stand open together.
+- No radiator is covered. The least free space in front of one is 32, in the office for three.
+
+## Too narrow
+
+The meeting room is too narrow for walking behind the chairs: the window side and the printer are reached only through 32 or 34. With the sideboard under the TV, the table could move to the middle of the room, and about 55 would stay free on both sides.
