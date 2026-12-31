@@ -384,6 +384,38 @@ SIGNS = [                            # letters_from: everything lower than this 
 ]
 
 
+# ---- the pictures on the walls ----------------------------------------------------------------
+# Told: width, height, room and wall of each one, and the frame. The files are not in this repository.
+PICTURE_GAP = 4                      # told, between the three that belong together
+PICTURE_FRAME = dict(wide=3, depth=2.5, back=0.8)      # told: 3 wide, light oak, around the picture; ours: how deep, how far the picture lies back
+PICTURE_DEPTH = 2                    # ours, a picture without a frame
+PICTURE_MIDDLE = {"big office": 155, "small office": 155}       # told, height of the middle; the socket below stays free
+PICTURES = [                         # one after another, as they are hung; the first three from left to right
+    dict(name="big office 1", file="three-1.png", size=(56, 80), framed=False),
+    dict(name="big office 2", file="three-2.png", size=(56, 80), framed=False),
+    dict(name="big office 3", file="three-3.png", size=(56, 80), framed=False),
+    dict(name="hallway", file="hallway-95x150.png", size=(95, 150), framed=False),
+    dict(name="office for three", file="office-for-three-45x35.png", size=(45, 35), framed=False),
+    dict(name="small office", file="small-office-48x36.png", size=(48, 36), framed=True),
+]
+
+
+def pictures(p):
+    """The middle of every picture on its wall: x, y, height, and where it looks to. The exact places are ours."""
+    door = {d["name"]: d for d in openings(p)}
+    trim = 6                                             # the casing beside the door of bathroom 1, and above it
+    wide = PICTURES[0]["size"][0]
+    middle = p["door"][0] / 2                            # between the terrace wall and the door of the small office
+    out = {f"big office {k + 2}": (middle + k * (wide + PICTURE_GAP), p["y_big"], PICTURE_MIDDLE["big office"], "S")
+           for k in (-1, 0, 1)}
+    left = door["bathroom 1"]["clear"][1] + trim         # the wall between this door and the door of the office for three
+    out["hallway"] = ((left + p["mx_e"]) / 2, p["hall"][0], DOOR_H + trim - PICTURES[3]["size"][1] / 2, "S")
+    desk = next(q for q in rooms(p) if q.room == "office for three" and q.piece == "desk 140" and q.faces == "E")
+    out["office for three"] = (p["ex"], desk.y, EYE, "E")                      # above the desk at this wall
+    out["small office"] = (sum(door["small office"]["clear"]) / 2, 0, PICTURE_MIDDLE["small office"], "S")      # straight opposite the door
+    return out
+
+
 # ---- the furniture ------------------------------------------------------------------------
 # Width, depth and height are from the orders or told. "photo" means read from a photo of the piece,
 # "assumed" is a common size, "ours" is a choice for the model.

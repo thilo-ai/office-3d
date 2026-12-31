@@ -14,7 +14,7 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from office import rooms, show                                                          # noqa: E402
 from office.mesh import P                                                                # noqa: E402
-from office.sizes import AHEAD, BACKWARDS, COUNT, SPARE                                  # noqa: E402
+from office.sizes import AHEAD, BACKWARDS, COUNT, PICTURE_FRAME, PICTURES, SPARE         # noqa: E402
 
 parts = show.make(filled=True)
 pieces, doors, L = parts["rooms"], show.all_doors(parts), show.L
@@ -84,9 +84,24 @@ say(not touching, "no piece goes into a wall, a radiator, the kitchen or anythin
 say(not any(fixed["slats"].overlap(fixed[name]) for name in ("skirting", "sockets", "frames", "air conditioners")),
     "the slats go through nothing that is fixed")
 
+# ---- the pictures
+hung = {name: tree(group) for name, group in parts["pictures"].items()}
+say(len(hung) == len(PICTURES), "every picture hangs:", len(hung), "of", len(PICTURES))
+hits = [(name, other) for name, t in hung.items() for other, b in fixed.items() if other != "walls" and t.overlap(b)]
+hits += [(name, label(q)) for name, t in hung.items() for q, a in zip(pieces, trees) if t.overlap(a)]
+hits += [(a, b) for a in hung for b in hung if a < b and hung[a].overlap(hung[b])]
+say(not hits, "no picture touches anything but its wall", hits or "")
+for q in PICTURES:
+    if q["name"] in hung:
+        box = [ob.matrix_world @ v.co * 100 for ob in parts["pictures"][q["name"]] for v in ob.data.vertices]
+        side = [max(v[k] for v in box) - min(v[k] for v in box) for k in range(3)]
+        got, rim = (max(side[:2]), side[2]), 2 * PICTURE_FRAME["wide"] if q["framed"] else 0
+        say(all(abs(a - b - rim) < 0.05 for a, b in zip(got, q["size"])), f"picture {q['name']}: {got[0]:.1f} x {got[1]:.1f},",
+            f"from {min(v.z for v in box):.1f} to {max(v.z for v in box):.1f} above the floor")
+
 # ---- every door opens and closes
 others = [("radiators", fixed["radiators"]), ("fixtures", fixed["fixtures"]), ("kitchen", fixed["kitchen"])]
-others += [(label(q), t) for q, t in zip(pieces, trees)]
+others += [(label(q), t) for q, t in zip(pieces, trees)] + [("picture " + name, t) for name, t in hung.items()]
 for i, name in enumerate(DOOR_NAMES):
     hits = set()
     for step in range(21):

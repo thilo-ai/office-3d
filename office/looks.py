@@ -1,4 +1,4 @@
-"""All materials, made from formulas. No pictures are used."""
+"""All materials, made from formulas. Only the pictures on the walls come from files, in pictures.py."""
 import bpy
 
 from office.sizes import PLANK, TILE
@@ -372,6 +372,7 @@ def make():
         graphite=dict(rough=0.55, build=speckle((0.042, 0.043, 0.047), (0.075, 0.076, 0.082), 25)),
         board=dict(colour=(0.88, 0.89, 0.89), rough=0.12),
         board_frame=dict(colour=(0.30, 0.305, 0.315), rough=0.36, metal=0.85),
+        canvas=dict(colour=(0.80, 0.79, 0.76), rough=0.9, spec=0.2),
         felt=dict(colour=(0.014, 0.014, 0.015), rough=1.0, spec=0.05),
         pen_black=dict(colour=(0.012, 0.012, 0.014), rough=0.4),
         pen_blue=dict(colour=(0.012, 0.07, 0.42), rough=0.4),

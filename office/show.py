@@ -9,7 +9,7 @@ import time
 import bpy
 from mathutils import Vector
 
-from office import flat, glass_wall, kitchen, looks, outside, rooms, section, signs, slats
+from office import flat, glass_wall, kitchen, looks, outside, pictures, rooms, section, signs, slats
 from office.flat import L
 from office.mesh import P, TAG
 from office.sizes import AHEAD, EYE, SIGN_TOP, SIGNS, SLATS
@@ -27,6 +27,8 @@ def clear():
     for store in stores:
         for q in [q for q in store if q.name.startswith(OLD)]:
             store.remove(q)
+    for q in [q for q in bpy.data.images if q.name.startswith(OLD + "picture ")]:
+        bpy.data.images.remove(q)
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob)
     for c in [c for c in bpy.data.collections if c.name.startswith(TAG)]:
@@ -34,13 +36,15 @@ def clear():
     for store in stores:
         for q in store:
             q.name = OLD + q.name
+    for q in [q for q in bpy.data.images if q.name.startswith("picture ")]:      # only ours, not what the window shows
+        q.name = OLD + q.name
 
 
 def make(furnished=True, divided=True, signed=True, filled=False):
     """The whole model as it is at the end. Gives back its parts by name.
 
     Without furniture: the empty flat. Not divided: without the glass wall. Not signed: without the signs.
-    Filled: with desks, chairs, tables and plants in all rooms, and with the slats on the TV wall.
+    Filled: with desks, chairs, tables and plants in all rooms, with the slats on the TV wall and the pictures.
     """
     clear()
     scene = bpy.data.scenes[0]
@@ -78,6 +82,7 @@ def make(furnished=True, divided=True, signed=True, filled=False):
         if filled:
             p["rooms"] = rooms.make(m)
             p["slats"] = slats.make(m)
+            p["pictures"] = pictures.make(m)
             p["skirting"][2].hide_render = p["skirting"][2].hide_viewport = True
     return p
 
@@ -494,6 +499,32 @@ def build_tv_wall():
         (20.6, BOARD_VIEWS["meeting room"]), (24.8, BOARD_VIEWS["meeting room"]),
         (26.9, orbit(1342, 290, 60, 24, 66, 9.0, 46)),
         (29.2, BOARD_VIEWS["office for three"]), (34.0, BOARD_VIEWS["office for three"])]))
+
+
+# ---- the pictures ---------------------------------------------------------------------------------
+PICTURE_VIEWS = {
+    "big office": eye(pictures.PLACES["big office 2"][0], L["south"] - 30, 0, 2, 180, 50),
+    "hallway": eye(880, 262, 64, 5, 158, 38),
+    "office for three": eye(1345, 160, -77, 2, 165, 50),
+    "small office": eye(372, 200, -8, 2, 160, 50),
+    "small office door": eye(pictures.PLACES["small office"][0], 420, 0, 0, 160, 60)}
+
+
+def build_pictures():
+    """One after another, wall by wall: each one comes out of the room to its wall. About 35 seconds."""
+    made = make(filled=True)["pictures"]
+    dress_window()
+    over = lambda x, y: orbit(x, y, 60, 0, 66, 9.0, 46)               # between two rooms the camera goes over the walls
+    keys, moves = [(0.0, HOME)], []
+    for room, t, stay, way in (("big office", 3.6, 6.4, over(560, 300)), ("hallway", 14.2, 3.8, over(1180, 230)),
+                               ("office for three", 22.2, 3.4, over(780, 200)), ("small office", 30.2, 4.8, None)):
+        keys += [(t, PICTURE_VIEWS[room]), (t + stay, PICTURE_VIEWS[room])]
+        if way:
+            keys.append((t + stay + 2.2, way))
+        for i, name in enumerate(q for q in made if q.startswith(room)):
+            dx, dy = AHEAD[pictures.PLACES[name][3]]
+            moves += [(t + 0.4 + i * 1.3, 1.1, slide(ob, x=dx * 0.6, y=dy * 0.6)) for ob in made[name]]
+    yield from play(moves, Camera(keys))
 
 
 ABOVE = orbit(MID[0] - 5, MID[1], 0, 0, 83, 17.4, 62)         # everything, almost straight from above

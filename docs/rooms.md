@@ -17,6 +17,17 @@ The office chairs are pushed 20 under the desk, as when somebody works there. Th
 
 The twelfth office chair is a spare and is not drawn.
 
+## Pictures on the walls
+
+| Picture | Wall | Place | Lower and upper edge |
+|---|---|---|---|
+| Three of 56 × 80, 4 apart | big office, opposite the signs | in the middle between the terrace wall and the door of the small office, 70.5 free on both sides | 115 to 195, middle at 155 (told) |
+| 95 × 150 | hallway, between the doors of bathroom 1 and the office for three | in the middle, 4 free on both sides | 66 to 216, level with the top of the door casing |
+| 45 × 35 | office for three, wall with the door | above the middle of the desk | 142.5 to 177.5, middle at eye level |
+| 48 × 36, with frame 54 × 42 | small office, opposite the door | in the middle of the door | 134 to 176, middle at 155 (told) |
+
+The third picture in the big office hangs 1 above the double socket on that wall. The socket is 106 to 114 high in the model, read from a photo: measure it before the pictures are hung.
+
 ## Behind the chairs
 
 | Place | Free |

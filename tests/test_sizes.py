@@ -3,8 +3,8 @@ import io
 import unittest
 
 from office import svg
-from office.sizes import (BETWEEN_DESKS, BLOCK, BOARD_AT, CEILING, COUNT, DESK, FILLER, FRIDGE, GLASS_WALL, SIGN_TOP, SIGNS, SIZES, SLATS, SPARE, TAPE, TV, UNITS,
-                          UPPER, WHITEBOARD, fixtures, glass_wall, kitchen, layout, rooms)
+from office.sizes import (BETWEEN_DESKS, BLOCK, BOARD_AT, CEILING, COUNT, DESK, FILLER, FRIDGE, GLASS_WALL, MONITOR, PICTURES, RISER, SIGN_TOP, SIGNS, SIZES, SLATS, SPARE, TAPE, TV, UNITS,
+                          UPPER, WHITEBOARD, fixtures, glass_wall, kitchen, layout, pictures, rooms)
 
 L = layout()
 
@@ -100,6 +100,24 @@ class PlanGivesBackTheTape(unittest.TestCase):
         self.assertAlmostEqual(tv.x - L["meet_x"], SLATS["depth"])
         self.assertGreater(tv.y - TV["width"] / 2, L["bath2_wall"])
         self.assertLess(SLATS["count"] * SLATS["wide"], now("tv_wall"))
+
+
+    def test_the_pictures_fit(self):
+        places, size = pictures(L), {q["name"]: q["size"] for q in PICTURES}
+        self.assertEqual(set(places), set(size))
+        x = [places[f"big office {k}"][0] for k in (1, 2, 3)]
+        self.assertEqual([b - a for a, b in zip(x, x[1:])], [56 + 4, 56 + 4])                      # told, left to right
+        self.assertGreater(L["door"][0] - x[2] - 28, 50)
+        self.assertEqual([places[f"big office {k}"][2] for k in (1, 2, 3)], [155] * 3)              # told
+        self.assertEqual(places["small office"][2], 155)                                           # told
+        wide = size["hallway"][0] / 2
+        self.assertGreater(places["hallway"][0] - wide, L["b1d"][1] + 2)                           # beside the casing
+        self.assertLess(places["hallway"][0] + wide, L["mx_e"] - 2)
+        desk_top = DESK["high"] + RISER["high"] + MONITOR["high"]
+        self.assertGreater(places["office for three"][2] - size["office for three"][1] / 2, desk_top)
+        self.assertEqual(places["small office"][0], sum(L["door"]) / 2)
+        for name, (_, _, z, _) in places.items():
+            self.assertLess(z + size[name][1] / 2, CEILING - 30, name)
 
 
 class DrawingsAreReadRight(unittest.TestCase):
