@@ -118,8 +118,8 @@ class Camera:
         self.t = [k[0] for k in keys]
         self.v = [k[1] for k in keys]
         n = len(keys)
-        self.s = [[0.0] * 6 for _ in keys]
-        for c in range(6):
+        self.s = [[0.0] * len(self.v[0]) for _ in keys]
+        for c in range(len(self.v[0])):
             d = [(self.v[i + 1][c] - self.v[i][c]) / (self.t[i + 1] - self.t[i]) for i in range(n - 1)]
             for i in range(1, n - 1):
                 if d[i - 1] * d[i] > 0:
@@ -133,7 +133,7 @@ class Camera:
         a, b = (2 * u + 1) * (1 - u) ** 2, u * (1 - u) ** 2
         c, d = u * u * (3 - 2 * u), u * u * (u - 1)
         return [a * self.v[i][k] + b * h * self.s[i][k] + c * self.v[i + 1][k] + d * h * self.s[i + 1][k]
-                for k in range(6)]
+                for k in range(len(self.v[0]))]
 
 
 def direction(turn, down):

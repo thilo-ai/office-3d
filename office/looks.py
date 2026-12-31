@@ -138,7 +138,117 @@ def brushed(n):
     x, y, z = n.xyz(n.where())
     lines = n.noise(n.vec(n.m("MULTIPLY", n.m("ADD", x, y), 2.0), 0.0, n.m("MULTIPLY", z, 420.0)), 1.0, 3, 0.6)
     return {"Base Color": n.mix(lines, (0.50, 0.505, 0.51), (0.66, 0.665, 0.67)),
-            "Roughness": n.m("ADD", 0.30, n.m("MULTIPLY", lines, 0.16))}
+            "Roughness": n.m("ADD", 0.20, n.m("MULTIPLY", lines, 0.14))}
+
+
+def here(n):
+    """The place on the object itself: the pattern stays with a piece when it is moved or turned."""
+    return n.add("ShaderNodeTexCoord", out="Object")
+
+
+def bump(n, height, much=0.3, deep=0.001):
+    return n.add("ShaderNodeBump", {"Strength": much, "Distance": deep, "Height": height})
+
+
+def light_oak(axis):
+    """Oak decor with straight grain. axis: the way of the grain on the piece, 0 is x, 1 is y, 2 is z."""
+    def build(n):
+        q = list(n.xyz(here(n)))
+        along = n.m("ADD", q.pop(axis), n.m("MULTIPLY", n.add("ShaderNodeObjectInfo", out="Random"), 30.0))
+        a, b = q
+        bend = n.m("MULTIPLY", n.noise(n.vec(n.m("MULTIPLY", along, 1.1), n.m("MULTIPLY", a, 3.0), b), 1.0, 2), 0.05)
+        a, b = n.m("ADD", a, bend), n.m("ADD", b, bend)
+        wide = n.noise(n.vec(n.m("MULTIPLY", along, 0.8), n.m("MULTIPLY", a, 52.0), n.m("MULTIPLY", b, 52.0)), 1.0, 3, 0.6)
+        fine = n.noise(n.vec(n.m("MULTIPLY", along, 5.0), n.m("MULTIPLY", a, 260.0), n.m("MULTIPLY", b, 260.0)), 1.0, 4, 0.7)
+        c = n.mix(n.step(wide, 0.25, 0.72), (0.49, 0.365, 0.235), (0.66, 0.525, 0.365))
+        c = n.mix(n.m("MULTIPLY", n.step(fine, 0.62, 0.38), 0.38), c, (0.36, 0.24, 0.135))
+        return {"Base Color": c, "Roughness": n.m("ADD", 0.42, n.m("MULTIPLY", fine, 0.15)),
+                "Normal": bump(n, fine, 0.12, 0.0006)}
+    return build
+
+
+def mesh_cloth(n):
+    """Woven mesh with real holes. From far away the holes melt into an even, half open cloth."""
+    u, v, _ = n.xyz(n.add("ShaderNodeTexCoord", out="UV"))
+    fu, fv = (n.m("ABSOLUTE", n.m("SUBTRACT", n.m("FRACT", n.m("DIVIDE", q, 0.42)), 0.5)) for q in (u, v))
+    near = n.m("MAXIMUM", n.step(fu, 0.25, 0.33), n.step(fv, 0.27, 0.35))
+    away = n.step(n.add("ShaderNodeCameraData", out="View Distance"), 1.1, 2.6)
+    cover = n.add("ShaderNodeMix", (away, None, near, 0.62), 0)
+    round_ = n.m("MAXIMUM", fu, fv)
+    return {"Alpha": cover, "Normal": bump(n, round_, 0.5, 0.001)}
+
+
+def cloth(a, b, size=900.0, spots=70.0, much=0.35, sheen=0.25):
+    """Woven upholstery in two tones."""
+    def build(n):
+        w = here(n)
+        x, y, z = n.xyz(w)
+        fine = n.noise(w, size, 2, 0.6)
+        thread = n.m("MULTIPLY", n.m("SINE", n.m("MULTIPLY", n.m("ADD", x, z), 2600.0)),
+                     n.m("SINE", n.m("MULTIPLY", n.m("ADD", y, n.m("MULTIPLY", z, 0.7)), 2600.0)))
+        near = n.step(n.add("ShaderNodeCameraData", out="View Distance"), 2.2, 0.9)       # too fine from far away
+        weave = n.m("ADD", fine, n.m("MULTIPLY", n.m("MULTIPLY", thread, 0.35), near))
+        c = n.mix(n.step(n.m("ADD", n.m("MULTIPLY", weave, 0.9), n.m("MULTIPLY", n.noise(w, spots, 3), 0.1)), 0.30, 0.70), a, b)
+        return {"Base Color": c, "Normal": bump(n, weave, much, 0.0008),
+                "Sheen Weight": sheen, "Sheen Roughness": 0.5}
+    return build
+
+
+def worn(n):
+    """Vintage fabric: soft, with lighter worn places."""
+    w = here(n)
+    old = n.step(n.noise(w, 7.0, 6, 0.65), 0.35, 0.7)
+    fine = n.noise(w, 700.0, 2, 0.6)
+    c = n.mix(old, (0.115, 0.090, 0.070), (0.235, 0.190, 0.150))
+    return {"Base Color": n.mix(n.m("MULTIPLY", fine, 0.35), c, (0.06, 0.045, 0.035)),
+            "Roughness": n.m("ADD", 0.62, n.m("MULTIPLY", old, 0.2)), "Normal": bump(n, fine, 0.3, 0.0008),
+            "Sheen Weight": 0.3}
+
+
+def fig_leaf(n):
+    """u runs from -1 to 1 across the leaf, v from 0 at the stalk to 1 at the tip."""
+    u, v, _ = n.xyz(n.add("ShaderNodeTexCoord", out="UV"))
+    side = n.m("ABSOLUTE", u)
+    wave = n.m("ABSOLUTE", n.m("SUBTRACT", n.m("FRACT", n.m("MULTIPLY", n.m("SUBTRACT", v, n.m("MULTIPLY", side, 0.13)), 8.5)), 0.5))
+    ribs = n.m("MULTIPLY", n.step(wave, 0.055, 0.0), n.step(side, 1.0, 0.55))
+    middle = n.step(side, 0.055, 0.02)
+    veins = n.m("MAXIMUM", middle, n.m("MULTIPLY", ribs, 0.55))
+    one = n.add("ShaderNodeNewGeometry", out="Random Per Island")
+    back = n.add("ShaderNodeNewGeometry", out="Backfacing")
+    net = n.noise(here(n), 55.0, 4, 0.6)
+    c = n.mix(one, (0.034, 0.105, 0.020), (0.080, 0.195, 0.032))
+    c = n.mix(n.m("MULTIPLY", net, 0.35), c, (0.09, 0.20, 0.035))
+    c = n.mix(n.m("MULTIPLY", veins, 0.75), c, (0.26, 0.38, 0.12))
+    height = n.m("SUBTRACT", n.m("MULTIPLY", wave, 1.6), n.m("MULTIPLY", veins, 0.8))
+    return {"Base Color": n.mix(n.m("MULTIPLY", back, 0.7), c, (0.24, 0.36, 0.13)),
+            "Roughness": n.m("ADD", 0.43, n.m("MULTIPLY", back, 0.25)), "Normal": bump(n, height, 0.30, 0.0025)}
+
+
+def sword_leaf(n):
+    """u runs from -1 to 1 across the leaf, v along it in centimetres: dark bands and a yellow edge."""
+    u, v, _ = n.xyz(n.add("ShaderNodeTexCoord", out="UV"))
+    one = n.add("ShaderNodeNewGeometry", out="Random Per Island")
+    shift = n.m("MULTIPLY", one, 90.0)
+    waves = n.noise(n.vec(n.m("MULTIPLY", u, 1.1), n.m("MULTIPLY", v, 0.75), shift), 1.0, 5, 0.62)
+    fine = n.noise(n.vec(n.m("MULTIPLY", u, 16.0), n.m("MULTIPLY", v, 0.25), shift), 1.0, 3)
+    c = n.mix(n.step(waves, 0.42, 0.56), (0.022, 0.066, 0.026), (0.150, 0.225, 0.105))
+    c = n.mix(n.m("MULTIPLY", fine, 0.3), c, (0.04, 0.11, 0.035))
+    rim = n.m("ADD", n.m("ABSOLUTE", u), n.m("MULTIPLY", n.m("SUBTRACT", n.noise(n.vec(v, shift), 0.6, 3), 0.5), 0.16))
+    return {"Base Color": n.mix(n.step(rim, 0.76, 0.82), c, (0.56, 0.52, 0.17)),
+            "Roughness": 0.36, "Normal": bump(n, fine, 0.25, 0.0015)}
+
+
+def earth(n):
+    w = here(n)
+    big = n.noise(w, 60.0, 6, 0.7)
+    return {"Base Color": n.mix(n.step(big, 0.35, 0.65), (0.018, 0.012, 0.008), (0.085, 0.060, 0.042)),
+            "Normal": bump(n, big, 0.9, 0.006)}
+
+
+def stem(n):
+    x, y, z = n.xyz(here(n))
+    rings = n.noise(n.vec(n.m("MULTIPLY", x, 40.0), n.m("MULTIPLY", y, 40.0), n.m("MULTIPLY", z, 130.0)), 1.0, 4, 0.6)
+    return {"Base Color": n.mix(rings, (0.11, 0.075, 0.048), (0.27, 0.205, 0.145)), "Normal": bump(n, rings, 0.7, 0.003)}
 
 
 def lawn(n):
@@ -236,10 +346,54 @@ def make():
         tortora=dict(colour=(0.50, 0.435, 0.36), rough=0.6, spec=0.3),
         fango=dict(colour=(0.20, 0.165, 0.135), rough=0.65, spec=0.3),
         worktop=dict(rough=0.45, build=speckle((0.026, 0.026, 0.028), (0.05, 0.05, 0.052), 60)),
-        brushed=dict(metal=0.85, build=brushed),
+        brushed=dict(metal=0.95, build=brushed),
         oven=dict(colour=(0.012, 0.012, 0.013), rough=0.08),
         oven_window=dict(colour=(0.055, 0.055, 0.058), rough=0.06),
         marks=dict(colour=(0.35, 0.35, 0.36), rough=0.4),
+        # furniture
+        white=dict(colour=(0.84, 0.84, 0.83), rough=0.42),
+        white_steel=dict(colour=(0.80, 0.80, 0.80), rough=0.34),
+        printer=dict(colour=(0.80, 0.80, 0.785), rough=0.48),
+        light_oak_x=dict(build=light_oak(0)),
+        light_oak_y=dict(build=light_oak(1)),
+        light_oak_z=dict(build=light_oak(2)),
+        cashmere=dict(colour=(0.575, 0.535, 0.475), rough=0.55, spec=0.35),
+        alu=dict(colour=(0.62, 0.625, 0.63), rough=0.32, metal=0.9),
+        chrome=dict(colour=(0.55, 0.555, 0.565), rough=0.07, metal=1.0),
+        chair_plastic=dict(colour=(0.024, 0.024, 0.026), rough=0.42),
+        chair_mesh=dict(colour=(0.040, 0.040, 0.043), rough=0.55, build=mesh_cloth),
+        chair_cloth=dict(rough=0.95, spec=0.15, build=cloth((0.009, 0.009, 0.010), (0.036, 0.036, 0.039), sheen=0.08)),
+        rubber=dict(colour=(0.035, 0.035, 0.037), rough=0.75),
+        brown_cloth=dict(rough=0.95, spec=0.2, build=cloth((0.250, 0.155, 0.095), (0.455, 0.305, 0.200))),
+        thread=dict(colour=(0.74, 0.65, 0.54), rough=0.8),
+        vintage=dict(spec=0.25, build=worn),
+        dark_thread=dict(colour=(0.045, 0.035, 0.028), rough=0.8),
+        black_steel=dict(colour=(0.018, 0.018, 0.020), rough=0.42, metal=0.35),
+        graphite=dict(rough=0.55, build=speckle((0.042, 0.043, 0.047), (0.075, 0.076, 0.082), 25)),
+        board=dict(colour=(0.88, 0.89, 0.89), rough=0.12),
+        gloss_black=dict(colour=(0.008, 0.008, 0.010), rough=0.10),
+        keys=dict(colour=(0.028, 0.028, 0.031), rough=0.55),
+        laptop=dict(colour=(0.36, 0.37, 0.385), rough=0.36, metal=0.85),
+        fig_leaf=dict(spec=0.32, build=fig_leaf),
+        sword_leaf=dict(spec=0.45, build=sword_leaf),
+        stem=dict(rough=0.85, build=stem),
+        stalk=dict(colour=(0.13, 0.21, 0.05), rough=0.5),
+        earth=dict(rough=1.0, spec=0.1, build=earth),
+        pot_light=dict(rough=0.7, build=speckle((0.60, 0.575, 0.535), (0.68, 0.655, 0.615), 45)),
+        pot_dark=dict(rough=0.6, build=speckle((0.060, 0.062, 0.066), (0.085, 0.087, 0.092), 60)),
+        led=dict(colour=(1.0, 0.98, 0.94), glow=9.0),
+        # the screens
+        screen=dict(colour=(0.0125, 0.0155, 0.022), rough=0.25, glow=1.0),
+        screen_side=dict(colour=(0.0075, 0.0095, 0.014), rough=0.25, glow=1.0),
+        screen_row=dict(colour=(0.026, 0.032, 0.045), rough=0.25, glow=1.0),
+        screen_bar=dict(colour=(0.030, 0.115, 0.30), rough=0.25, glow=1.0),
+        code_plain=dict(colour=(0.60, 0.66, 0.74), glow=1.0),
+        code_key=dict(colour=(0.52, 0.24, 0.72), glow=1.0),
+        code_text=dict(colour=(0.62, 0.30, 0.14), glow=1.0),
+        code_number=dict(colour=(0.42, 0.62, 0.28), glow=1.0),
+        code_name=dict(colour=(0.12, 0.45, 0.80), glow=1.0),
+        code_note=dict(colour=(0.16, 0.25, 0.17), glow=1.0),
+        code_line=dict(colour=(0.095, 0.115, 0.145), glow=1.0),
         # terrace
         cover=dict(colour=(0.030, 0.029, 0.029), rough=0.42),
         hole=dict(colour=(0.0, 0.0, 0.0), rough=1.0, spec=0.0),

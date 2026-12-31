@@ -17,6 +17,11 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 | `office/kitchen.py` | the kitchen block and the fridge-freezer, from the drawing in the order |
 | `office/glass_wall.py` | the glass wall with its sliding door, between the kitchen and the desks |
 | `office/signs.py` | the two signs on the long wall, cut from their drawings |
+| `office/desks.py` | the desk with riser, monitors and laptop; the screens show the code of this repository |
+| `office/chairs.py` | the office chair, the brown meeting chair, the bar stool |
+| `office/meeting.py` | the meeting table, the sideboard, the printer, the whiteboard, the TV, and the bar table |
+| `office/plants.py` | the tall fig and the lower snake plant, two different ones of each |
+| `office/catalogue.py` | every piece alone on an empty floor, and all of them side by side |
 | `office/svg.py` | reads the shapes and colours of a drawing |
 | `office/outside.py` | street, green strip, boulevard, lawns, office blocks, courtyard, the other wing |
 | `office/looks.py` | all materials and the sky, from formulas |
@@ -26,8 +31,9 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 - The kitchen, piece by piece: `office/send.sh kitchen_build` (about 26 seconds). The cover on the terrace: `office/send.sh cover_build` (about 8 seconds).
 - The glass wall, with its door opening and closing: `office/send.sh glass_build` (about 26 seconds).
 - The two signs, piece by piece, from the front and from the side: `office/send.sh signs_build` (about 28 seconds). The two drawings are not in this repository: put them in a folder and name it in `OFFICE_SIGNS`. Without them the model has no signs.
-- Small pictures without a window: `Blender -b --factory-startup -P office/preview.py -- FOLDER above terrace walk:9.5`
-- Checks: `python3 -m unittest`, and `Blender -b --factory-startup -P tests/check_model.py`, which measures the finished model with rays and compares it with the tape, the kitchen with its drawing, the glass wall with its opening, and the signs with their places.
+- The furniture on an empty floor, one piece after another: `office/send.sh furniture_work furniture_meeting furniture_rest` (about 28, 35 and 36 seconds). All pieces side by side: `office/send.sh furniture_all` (about 27 seconds).
+- Small pictures without a window: `Blender -b --factory-startup -P office/preview.py -- FOLDER above terrace walk:9.5`. For the furniture: `catalogue`, or one piece, such as `"piece:office chair"`
+- Checks: `python3 -m unittest`, and `Blender -b --factory-startup -P tests/check_model.py`, which measures the finished model with rays and compares it with the tape, the kitchen with its drawing, the glass wall with its opening, and the signs with their places. `tests/check_furniture.py`, run the same way, measures every piece of furniture and compares it with our list.
 
 ### Not measured, chosen for the model
 
@@ -42,3 +48,7 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 - Glass wall, **not ordered yet**, drawn as if it were agreed. Told: opening 330 × 261, wall 14 thick, black frame, clear glass, sliding door of 100. The bars of 3.5 are from the maker. Ours: two fixed panes beside the door, the frame 8 deep in the middle of the 14, the leaf on the side of the desks, the handle. The door is at the end by the small office and opens along the fixed glass; 96.5 is then free to walk through.
 - Cover of the outdoor unit: size of the holes and of the box from the photo. The holes are black surfaces, so the unit never shows.
 - Signs: sizes, places, thickness and colours are told. Ours: they lie flat on the wall, without a gap, and their surface is matt.
+- Furniture: width, depth and height are from the orders or told. The inner proportions of the sideboard, the table column with its plate and the chairs are read from photos. No photo exists of the desk frame, the bar table, the bar stool, the printer, the whiteboard and the TV: their shape is ours. The colour of the "vintage fabric" is ours too, a worn grey-brown.
+- Fridge-freezer: the display is where the photo shows it, left of the middle. The kitchen drawing has it more to the right.
+- The office chair is drawn 129 high, the middle of 125 to 133.
+- Plants: the kinds and the pots are ours, a fiddle-leaf fig of 160 and a snake plant of 50.

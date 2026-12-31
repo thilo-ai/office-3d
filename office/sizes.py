@@ -321,7 +321,8 @@ HOOD = dict(z=152.5, width=90, lip=6, cone=(50, 30), cone_top=190, chimney=20, t
 SINK = dict(width=50, high=1.5, depth=50, basin=(4, 30, 10, 46))              # width, height drawn; the rest ours
 TAP = dict(u=42, high=22, reach=20, side=10, end=5)     # drawn, but the reach is ours: 10 of it is seen from the front
 HOB = dict(width=70, high=1, depth=52)                                        # width, height drawn; depth ours
-FRIDGE = dict(width=70, depth=67, height=203, split=68, screen=(50, 60, 150, 166))    # order; split and screen drawn
+FRIDGE = dict(width=70, depth=67, height=203, split=68,                       # order; split drawn
+              screen=(26.5, 41.5, 163.5, 170.5))                             # photo; the drawing has it more to the right
 FRIDGE_GAP = 2                      # ours, room for the skirting and the socket behind it
 
 OUTLET = dict(back=14, z=238, inner=6, outer=7, proud=5)       # estimate from the photo; on the side of the vent block
@@ -380,3 +381,38 @@ SIGNS = [                            # letters_from: everything lower than this 
     dict(name="Thilo", file="thilo-logo-wall.svg", place=(186, 254), letters_from=77),
     dict(name="Digital Cube", file="dc-logo-wall.svg", place=(314, 425), letters_from=85),
 ]
+
+
+# ---- the furniture ------------------------------------------------------------------------
+# Width, depth and height are from the orders or told. "photo" means read from a photo of the piece,
+# "assumed" is a common size, "ours" is a choice for the model.
+DESKS = {140: 5, 120: 6}             # order: width of the finished top, and how many
+DESK = dict(depth=80, top=68, extension=12,                          # order
+            high=75,                                                 # told
+            thick=2.5, foot=(8, 70), joint=0.15)                     # assumed
+RISER = dict(width=100, depth=25, high=12, board=1.8)                # assumed
+MONITOR = dict(width=61, panel=36, depth=5, high=45, foot=(25, 20), screen=(60, 34),        # assumed, 27 inch
+               turn=15)                                              # told, turned inwards
+LAPTOP = dict(width=36, depth=24, high=2, screen=(34, 19),           # assumed, 15 inch
+              angle=110)                                             # ours, how far it is open
+OFFICE_CHAIR = dict(width=66, depth=66, high=129, lowest=125, highest=133,                  # told; drawn in the middle
+                    seat=49)                                         # assumed 45 to 53
+MEETING_TABLE = dict(width=220, depth=90, high=77,                   # order, always extended (told)
+                     leaf=40, thick=2.8,                             # 220 - 180; photo
+                     column=(56, 28), oak=13, base=(100, 64, 2.8))   # photo
+SIDEBOARD = dict(width=178, depth=44, high=87,                       # order
+                 slab=2.8, drawer=69, groove=36.5, doors=51, open=(100.5, 128),             # photo
+                 shelves=(37.5, 69.5), grip=8.5)                     # photo
+PRINTER = dict(width=40, depth=40, high=30)                          # order
+MEETING_CHAIR = dict(width=45, depth=64, high=100,                   # order
+                     seat=47)                                        # assumed
+WHITEBOARD = dict(width=180, high=120,                               # order
+                  depth=2, frame=1.6, above=80)                      # assumed; ours: lower edge above the floor
+TV = dict(width=145, high=83, depth=6, screen=(144, 81), above=95)   # assumed, 65 inch; ours: lower edge
+BAR_TABLE = dict(width=120, depth=70, high=105,                      # order
+                 thick=2.5, tube=4)                                  # ours
+BAR_STOOL = dict(width=51, depth=52, high=96,                        # order
+                 seat=75)                                            # assumed
+TALL_PLANT = dict(pot=35, high=160, pot_high=33)                     # assumed; ours: height of the pot
+LOW_PLANT = dict(pot=20, high=50, pot_high=17)                       # assumed; ours: height of the pot
+PLANTS = 2                                                           # told, of each kind

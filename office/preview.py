@@ -1,7 +1,8 @@
 """Small pictures without a window, to check what people see.
 
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P office/preview.py -- FOLDER [name ...]
-A name is a view from VIEWS, or walk:SECONDS for one moment of the walk.
+A name is a view from VIEWS, or walk:SECONDS for one moment of the walk. For the furniture on the empty floor:
+catalogue for all pieces side by side, or piece:NAME for one of them alone, piece:NAME:2 for its second view.
 """
 import os
 import sys
@@ -10,7 +11,7 @@ import time
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from office import glass_wall, show                                                        # noqa: E402
+from office import catalogue, glass_wall, show                                                        # noqa: E402
 
 VIEWS = {
     "above": show.HOME, "street": show.STREET_VIEW, "wing": show.WING_VIEW,
@@ -32,8 +33,8 @@ FLAT_VIEWS = {
 }
 
 
-def main(folder, names):
-    parts = show.make()
+def camera():
+    """A camera with the same view as the window."""
     scene = bpy.context.scene
     data = bpy.data.cameras.new("preview")
     cam = bpy.data.objects.new("preview", data)
@@ -41,6 +42,36 @@ def main(folder, names):
     scene.camera = cam
     data.sensor_width, data.clip_start, data.clip_end = 72, 0.05, 4000        # the same view as in the window
     scene.render.resolution_x, scene.render.resolution_y = 1280, 764
+    return cam, data
+
+
+def picture(cam, view, folder, name):
+    x, y, z, turn, down, cam.data.lens = view
+    cam.location = (x, y, z)
+    cam.rotation_euler = show.direction(turn, down).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.render.filepath = os.path.join(folder, name.replace(":", "-").replace(" ", "-") + ".png")
+    t = time.time()
+    bpy.ops.render.render(write_still=True)
+    print("picture", name, round(time.time() - t, 1), "s")
+
+
+def furniture(folder, names):
+    for name in names:
+        if name == "catalogue":
+            catalogue.make()
+            picture(camera()[0], show.orbit(*catalogue.WHOLE), folder, name)
+            continue
+        _, key, *which = name.split(":")
+        catalogue.stand(catalogue.begin(), key)
+        cam = camera()[0]
+        for k, view in enumerate(catalogue.VIEWS[key]):
+            if not which or int(which[0]) == k + 1:
+                picture(cam, show.orbit(*view), folder, f"{key} {k + 1}")
+
+
+def flat(folder, names):
+    parts = show.make()
+    cam, data = camera()
     walk = show.walk_camera()
     for name in names or VIEWS:
         data.type = "ORTHO" if name in FLAT_VIEWS else "PERSP"
@@ -49,13 +80,15 @@ def main(folder, names):
         else:
             view = walk.at(float(name.split(":")[1])) if name.startswith("walk:") else VIEWS[name]
         glass_wall.slide_door(parts["glass wall"]["door"], 1 if name.endswith(" open") else 0)
-        x, y, z, turn, down, data.lens = view
-        cam.location = (x, y, z)
-        cam.rotation_euler = show.direction(turn, down).to_track_quat("-Z", "Y").to_euler()
-        scene.render.filepath = os.path.join(folder, name.replace(":", "-").replace(" ", "-") + ".png")
-        t = time.time()
-        bpy.ops.render.render(write_still=True)
-        print("picture", name, round(time.time() - t, 1), "s")
+        picture(cam, view, folder, name)
+
+
+def main(folder, names):
+    pieces = [q for q in names if q == "catalogue" or q.startswith("piece:")]
+    if pieces:
+        furniture(folder, pieces)
+    if len(pieces) < len(names) or not names:
+        flat(folder, [q for q in names if q not in pieces])
 
 
 if __name__ == "__main__":

@@ -21,9 +21,9 @@ The flat has been measured since, the furniture has not. The checks below use th
 | 6 | Desk top | 120 | 68 | 2.5 thick (assumed) | white | 1 |
 | 6 | Desk top extension | 120 | 12 | 2.5 thick (assumed) | white | 1 |
 | 12 | Office swivel chair with a headrest | 66 (told) | 66 (told) | 125 to 133 (told) | black mesh in three parts: headrest, high back, round lumbar roll in front of the lower back; Y-shaped frame behind the mesh; black fabric seat; wide flat armrests; star base on castors | 2 |
-| 1 | Extendable table | 180 to 220 | 90 | 77 | melamine-faced MDF, oak and matt cashmere | 2 |
-| 1 | Sideboard with doors, built-in LED light | 178 | 44 | 87 | matt cashmere MDF, oak slat finish | 2 |
-| 8 | Cantilever chair | 45 | 64 | 100 | brown fabric, chrome legs | 2 |
+| 1 | Extendable table | 180 to 220, always extended to 220 (told) | 90 | 77 | melamine-faced MDF, oak and matt cashmere; one wide column (told) | 2 |
+| 1 | Sideboard with doors, built-in LED light | 178 | 44 | 87 | matt cashmere MDF, oak slat finish; open in the middle, two shelves, two small lights (told) | 2 |
+| 8 | Cantilever chair | 45 | 64 | 100 | light warm brown (told) fabric, chrome legs | 2 |
 | 2 | Whiteboard, wall-mounted | 180 | 2 (assumed) | about 120 | white, thin aluminium frame | 2 |
 | 1 | Laser printer, stands on the sideboard | about 40 | about 40 | 30 | white | 2 |
 | 1 | Kitchen block with appliances, see below | 276 | 60 (assumed) | 242 to the top of the wall units | fronts tortora (warm grey-beige), matt; body fango; dark worktop; short metal handles | 3 |
@@ -71,8 +71,8 @@ These were added in a message. The message gives the items, the screen sizes, an
 | 22 | Monitor, 27 inch, two on every desk | 61 | 5, foot 20 | panel 36, with foot 45 | screen 60 × 34; foot 25 wide |
 | 11 | Monitor riser, white, one on every desk | 100 | 25 | 12 | carries both monitors |
 | 11 | Laptop, 15 inch, one on every desk | 36 | 24 | 2 closed | screen 34 × 19 |
-| number open | Plant, tall, on the floor | pot 35 | pot 35 | 160 with pot | the kind is assumed |
-| number open | Plant, small | pot 20 | pot 20 | 50 with pot | the kind is assumed |
+| 2 (told) | Plant, tall, on the floor | pot 35 | pot 35 | 160 with pot | a fiddle-leaf fig; the kind is assumed |
+| 2 (told) | Plant, lower, with pointed leaves (told) | pot 20 | pot 20 | 50 with pot | a snake plant; the kind is assumed |
 
 ## Planned, not ordered yet
 
@@ -109,7 +109,7 @@ The order does not say how the extension is fixed to the top.
 - **Kitchen, wall units:** 146 + 96 = 242, below the ceiling at 261. Correct.
 - **Kitchen on the east wall:** 280 is free between the shaft and the other wall stub (measured), so 4 stays open at the oven end. The water connections are behind the unit with the sink.
 - **Fridge-freezer in the niche:** 70 of 246, so 176 stays free. It is about 67 deep and the wall stub is 58 (measured), so it sticks out about 9. In the model 2 stay free behind it for the skirting and the socket, so it is 11.
-- **Monitors on the desks of 120:** two monitors in a straight line are 61 + 61 = 122, which is 2 too wide. Turned inwards by 15 degrees they take 118 and fit. On the desks of 140 they fit either way.
+- **Monitors on the desks of 120:** two monitors in a straight line are 61 + 61 = 122, which is 2 too wide. Turned inwards by 15 degrees they take about 119 with their thickness, and fit. They are turned inwards on all desks (told).
 - **Riser and laptop:** 25 + 24 = 49 of the 80 depth. They fit one behind the other.
 - **TV:** 145 on the plain wall of 198 (measured) in the meeting room. It fits.
 - **Printer on the sideboard:** about 40 deep on 44. It fits.
@@ -117,5 +117,5 @@ The order does not say how the extension is fixed to the top.
 
 ## Open
 
-- How many plants of each kind, and which plants.
+- Which plants. The numbers are known.
 - The real sizes for everything marked assumed.
