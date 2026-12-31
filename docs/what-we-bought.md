@@ -9,7 +9,7 @@ All sizes are in centimetres, width × depth × height. Where each size comes fr
 - **drawn**: read from the lines of the kitchen drawing that came with the order.
 - **assumed**: no source has it, so a common size is used. Replace it when the real one is known.
 
-Nothing has been measured yet. A size measured with a tape beats all of these.
+The flat has been measured since, the furniture has not. The checks below use the measured flat.
 
 ## From the orders
 
@@ -99,11 +99,11 @@ The order does not say how the extension is fixed to the top.
 
 - **Kitchen, width:** 6 + 60 + 60 + 60 + 90 = 276. Correct.
 - **Kitchen, wall units:** 146 + 96 = 242, below the ceiling at 261. Correct.
-- **Kitchen on the east wall:** about 282 is free between the shaft and the other wall stub (drawn), so about 6 stays open at the oven end. Measure this wall with a tape.
-- **Fridge-freezer in the niche:** 70 of 244, so 174 stays free. It is about 67 deep and the wall stub is 63 (drawn), so it sticks out about 4.
+- **Kitchen on the east wall:** 280 is free between the shaft and the other wall stub (measured), so 4 stays open at the oven end. The water connections are behind the unit with the sink.
+- **Fridge-freezer in the niche:** 70 of 246, so 176 stays free. It is about 67 deep and the wall stub is 58 (measured), so it sticks out about 9.
 - **Monitors on the desks of 120:** two monitors in a straight line are 61 + 61 = 122, which is 2 too wide. Turned inwards by 15 degrees they take 118 and fit. On the desks of 140 they fit either way.
 - **Riser and laptop:** 25 + 24 = 49 of the 80 depth. They fit one behind the other.
-- **TV:** 145 on the plain wall of about 206 in the meeting room. It fits.
+- **TV:** 145 on the plain wall of 198 (measured) in the meeting room. It fits.
 - **Printer on the sideboard:** about 40 deep on 44. It fits.
 - **Seats:** the cantilever chair is 30 below its table (77), the bar stool 30 below the bar table (105). Both are usual.
 
@@ -111,4 +111,3 @@ The order does not say how the extension is fixed to the top.
 
 - How many plants of each kind, and which plants.
 - The real sizes for everything marked assumed.
-- The free length of the east wall, measured with a tape.
