@@ -9,7 +9,7 @@ import time
 import bpy
 from mathutils import Vector
 
-from office import flat, glass_wall, kitchen, looks, outside, pictures, rooms, section, server_room, signs, slats
+from office import carpet, flat, glass_wall, kitchen, looks, outside, pictures, rooms, section, server_room, signs, slats
 from office.flat import L
 from office.mesh import P, TAG
 from office.sizes import AHEAD, EYE, SIGN_TOP, SIGNS, SLATS
@@ -45,7 +45,7 @@ def make(furnished=True, divided=True, signed=True, filled=False):
 
     Without furniture: the empty flat. Not divided: without the glass wall. Not signed: without the signs.
     Filled: with desks, chairs, tables and plants in all rooms, with the slats on the TV wall and the pictures,
-    and with the server room instead of the WC.
+    and with the server room instead of the WC, and with the carpet over the oak.
     """
     clear()
     scene = bpy.data.scenes[0]
@@ -65,7 +65,7 @@ def make(furnished=True, divided=True, signed=True, filled=False):
         materials=m, ground=outside.ground(m) + outside.skyline(m), house=outside.own_house(m),
         bands=outside.bands(m) + outside.courtyard(m), trees=outside.trees(m), blocks=outside.blocks(m),
         wing=outside.wing(m), walls=flat.walls(m), terrace=flat.terrace(m),
-        frames=flat.door_frames(m), doors=flat.doors(m), windows=flat.windows(m),
+        frames=flat.door_frames(m), doors=flat.doors(m, carpet=filled), windows=flat.windows(m),
         oak=flat.oak_floors(m), skirting=flat.skirtings(m), tiles=flat.tile_floors(m),
         terrace_floor=flat.terrace_floor(m), wall_tiles=flat.wall_tiles(m),
         fixtures=([] if filled else flat.wc(m)) + flat.bathrooms(m) + flat.storage(m) + flat.cabinets(m),
@@ -85,6 +85,8 @@ def make(furnished=True, divided=True, signed=True, filled=False):
             p["slats"] = slats.make(m)
             p["pictures"] = pictures.make(m)
             p["server room"] = server_room.make(m)
+            p["grille"] = server_room.grille(m, next(ob for ob, _, _ in p["doors"] if ob.name.startswith("leaf WC")))
+            p["carpet"] = carpet.make(m)
             p["skirting"][2].hide_render = p["skirting"][2].hide_viewport = True
     return p
 
@@ -570,6 +572,34 @@ def build_server_room():
     yield from play(moves, Camera([
         (0.0, HOME), (3.4, SERVER_ABOVE), (22.2, SERVER_ABOVE), (25.4, SERVER_HALL), (26.6, SERVER_HALL),
         (27.6, eye(640, 166, -80, 10, 158, 34)), (29.0, eye(560, 194, -20, 16, 154, 28)), (30.2, SERVER_ROOM), (33.6, SERVER_ROOM), (35.4, SERVER_VENT), (38.0, SERVER_VENT)]))
+
+
+# ---- the grille and the carpet ----------------------------------------------------------------------
+GRILLE_VIEW = eye(752, 196, -98, 24, 118, 46)                 # the door of the server room from the hallway
+CARPET_VIEW = eye(466, 272, 236, 18, 176, 27)                 # the large office from its glass door; before and after are seen from here
+CARPET_NEAR = eye(415, 262, 100, 48, 95, 40)                  # the strip under the glass door, with the oak behind it
+
+
+def build_carpet():
+    """The grille goes into the door; then the large office with the oak, and from the same place with the carpet. About 32 seconds."""
+    p = make(filled=True)
+    dress_window()
+    inner = p["grille"][1]
+    turned = lambda v, a: (*v[:3], v[3] + a, *v[4:])
+    gate = p["glass wall"]["door"]
+    moves = [(3.8, 1.2, slide(p["grille"][0], y=-0.5)), (4.6, 0.3, grow(inner))]
+    moves += [(6.4, 1.4, lambda k: glass_wall.slide_door(gate, soft(k)))]          # we go through it, and it stays open
+    first = 15.6                                               # until then five seconds with the oak
+    moves += [(first + i * 0.5, 5.0, lambda k, s=s: s.show(k * 0.45)) for i, s in enumerate(p["carpet"]["sheets"].values())]
+    moves += [(first + 4.6, 0.5, rise(ob)) for ob in p["carpet"]["strips"]]
+    for q in p["rooms"]:                                       # what stands on the carpet goes up by its thickness when it comes
+        lift = carpet.under(q.place.x, q.place.y) / 100 if q.place.piece not in rooms.ON_WALL else 0
+        if lift:
+            moves.append((first, 5.0, lambda k, ob=q.holder, z=q.holder.location.z, up=lift: setattr(ob.location, "z", z - up * (1 - k))))
+    yield from play(moves, Camera([
+        (0.0, HOME), (3.4, turned(GRILLE_VIEW, 0)), (6.2, turned(GRILLE_VIEW, 0)), (8.2, eye(640, 262, -108, 10, 165, 32)),
+        (10.4, turned(CARPET_VIEW, -360)), (24.0, turned(CARPET_VIEW, -360)),
+        (27.0, turned(CARPET_NEAR, -360)), (29.2, turned(CARPET_NEAR, -360)), (32.0, turned(CARPET_VIEW, -360))]))
 
 
 ABOVE = orbit(MID[0] - 5, MID[1], 0, 0, 83, 17.4, 62)         # everything, almost straight from above

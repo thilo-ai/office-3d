@@ -7,7 +7,7 @@ from collections import Counter, namedtuple
 
 import bpy
 
-from office import chairs, desks, meeting, plants
+from office import carpet, chairs, desks, meeting, plants
 from office.flat import L
 from office.mesh import P, TAG
 from office.sizes import SIDEBOARD, rooms
@@ -23,6 +23,13 @@ MAKE = {
 PLANTS = {"tall plant": plants.fig, "low plant": plants.snake}        # each one is a different plant
 PLACES = rooms(L)
 Piece = namedtuple("Piece", "place holder parts")
+
+
+def height(place):
+    """What a piece stands on: the floor, the carpet, or the sideboard. Things on the wall keep their height."""
+    if place.piece in ON_WALL:
+        return 0
+    return carpet.under(place.x, place.y) + (SIDEBOARD["high"] + 0.05 if place.piece == "printer" else 0)
 
 
 def family(ob):
@@ -59,7 +66,7 @@ def make(m):
         bpy.data.collections[TAG].objects.link(holder)
         for ob in parts:
             ob.parent = holder
-        holder.location = P(place.x, place.y, SIDEBOARD["high"] + 0.05 if place.piece == "printer" else 0)
+        holder.location = P(place.x, place.y, height(place))
         holder.rotation_euler.z = math.radians(TURN[place.faces])
         pieces.append(Piece(place, holder, parts))
     return pieces

@@ -28,6 +28,7 @@ VIEWS = {
     **{"picture " + room: view for room, view in show.PICTURE_VIEWS.items()},
     "server room above": show.SERVER_ABOVE, "server room above open": show.SERVER_ABOVE,
     "server room hall open": show.SERVER_HALL, "server room": show.SERVER_ROOM, "server room vent": show.SERVER_VENT,
+    "carpet": show.CARPET_VIEW, "carpet oak": show.CARPET_VIEW, "carpet near open": show.CARPET_NEAR, "grille": show.GRILLE_VIEW,
     "cover": show.COVER_VIEW, "terrace": show.eye(-60, 560, -20, 6), "terrace view": show.eye(-120, 200, -90, 4),
 }
 
@@ -90,6 +91,10 @@ def flat(folder, names):
         lamps = [body for body, _, _ in parts["lamps"]]
         for body in lamps:                                    # from above it would hide the small room
             body.hide_render = name.startswith("server room above")
+        for sheet in parts["carpet"]["sheets"].values():        # "oak": as it was before the carpet
+            sheet.object.hide_render = name.endswith(" oak")
+        for ob in parts["carpet"]["strips"]:
+            ob.hide_render = name.endswith(" oak")
         picture(cam, view, folder, name)
 
 
