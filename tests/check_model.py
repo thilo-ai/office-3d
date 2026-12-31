@@ -12,7 +12,8 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from office import glass_wall, show                                                        # noqa: E402
 from office.mesh import P                                                      # noqa: E402
-from office.sizes import CEILING, GLASS_WALL, SIZES, layout                                # noqa: E402
+from office.sizes import (CEILING, GLASS_WALL, SIGN_LINE, SIGN_THICK, SIGN_TOP, SIGNS, SIZES,      # noqa: E402
+                          layout)
 
 parts = show.make()
 bpy.context.view_layer.update()
@@ -146,6 +147,57 @@ for name, k in (("closed", 0), ("open", 1)):
     wrong = grip[1] >= fixed[0]
     bad += wrong
     print("WRONG" if wrong else "ok   ", f"glass wall, door {name}: the flat grip passes the fixed glass")
+
+# the signs: size and place against the message, and the free space to everything else in the room
+def boxes(start):
+    return {ob.name: extent(ob.name) for ob in scene.objects
+            if ob.name.startswith(start) and ob.type == "MESH" and ob.data.vertices}
+
+
+def together(all_boxes):
+    return [(min, max)[k % 2](b[k] for b in all_boxes) for k in range(6)]
+
+
+def between(a, b):
+    return math.sqrt(sum(max(a[k] - b[k + 1], b[k] - a[k + 1], 0) ** 2 for k in (0, 2, 4)))
+
+
+if len(parts["signs"]) < len(SIGNS):
+    bad += 1
+    print("WRONG the drawings of the signs are missing, so they are not checked")
+else:
+    ab = {}
+    for sign in SIGNS:
+        name = "sign " + sign["name"]
+        ab[name] = a = together(boxes(name).values())
+        for k, side in enumerate(("near", "far")):
+            wrong = abs(a[k] - sign["place"][k]) > 1                     # the drawing has up to 0.7 of air at the sides
+            bad += wrong
+            print("WRONG" if wrong else "ok   ", f"{name}, {side} edge from the terrace wall:", round(a[k], 1),
+                  "told", sign["place"][k])
+        compare(f"{name}, top edge", a[5], SIGN_TOP)
+        for kind, thick in SIGN_THICK.items():
+            b = together(boxes(f"{name} {kind}").values())
+            compare(f"{name}, {kind}, thickness", b[3] - b[2], thick)
+            compare(f"{name}, {kind}, on the wall", b[3], L["south"])
+    compare("sign Thilo, line of the name", extent("sign Thilo letters 1")[4], SIGN_TOP - SIGN_LINE)
+    compare("sign Digital Cube, line of the name", extent("sign Digital Cube letters 2")[4], SIGN_TOP - SIGN_LINE)
+    cooler = min(boxes("air conditioner").values(), key=lambda b: between(b, ab["sign Thilo"]))
+    print("sign Thilo to the air conditioner:", round(between(cooler, ab["sign Thilo"]), 1), "cm")
+    bad += between(cooler, ab["sign Thilo"]) < 5
+    skip = ("sign ", "wall", "ceiling", "sockets", "skirting")
+    others = {n: b for n, b in boxes("").items() if not n.startswith(skip)       # only what is inside the flat
+              and b[0] > -30 and b[1] < L["e3"] + 30 and b[2] > -40 and b[3] < L["south"] + 40}
+    for name, a in ab.items():
+        gap, what = min((between(a, b), n) for n, b in others.items())
+        print(f"{name}: the nearest thing is {what}, {gap:.1f} cm away")
+        bad += gap < 5
+    # the sockets are one object, so look at its points one by one
+    q = [scene.objects["sockets"].matrix_world @ v.co * 100 for v in scene.objects["sockets"].data.vertices]
+    for name, a in ab.items():
+        near = min(between(a, (v.x, v.x, -v.y, -v.y, v.z, v.z)) for v in q)
+        print(f"{name}: the nearest socket or switch is {near:.1f} cm away")
+        bad += near < 5
 
 # the walk goes through the empty flat, so the glass wall is taken out: how close does the camera come to anything
 for ob in [ob for ob in scene.objects if ob.name.startswith("glass wall")]:

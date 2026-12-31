@@ -1,6 +1,10 @@
 """The plan must give back the measured sizes. Run: python3 -m unittest"""
+import io
 import unittest
-from office.sizes import BLOCK, CEILING, FILLER, FRIDGE, GLASS_WALL, SIZES, TAPE, UNITS, UPPER, glass_wall, kitchen, layout
+
+from office import svg
+from office.sizes import (BLOCK, CEILING, FILLER, FRIDGE, GLASS_WALL, SIGN_TOP, SIGNS, SIZES, TAPE, UNITS, UPPER, fixtures,
+                          glass_wall, kitchen, layout)
 
 L = layout()
 
@@ -64,6 +68,28 @@ class PlanGivesBackTheTape(unittest.TestCase):
         self.assertLess(place["leaf"][1] + place["travel"], y1)             # the open leaf stays inside the wall
         self.assertGreater(place["leaf_x"][0], x0)
         self.assertLess(place["fixed_x"][1], x1)
+
+    def test_the_signs_fit(self):
+        cooler = next(box for box, looks in fixtures(L)["coolers"] if looks == "N" and box[3] == L["south"])
+        thilo, cube = (sign["place"] for sign in SIGNS)
+        self.assertGreater(thilo[0], cooler[2])
+        self.assertGreater(cube[0], thilo[1])                               # seen from the room: Thilo on the right
+        self.assertLess(cube[1], L["short_x"])
+        self.assertLess(SIGN_TOP, CEILING)
+
+
+class DrawingsAreReadRight(unittest.TestCase):
+    def test_shapes(self):
+        drawing = """<svg xmlns="http://www.w3.org/2000/svg"><!-- a word --><g transform="translate(1 2) scale(0.5)">
+            <path fill="#111111" d="M0 0H10V10H0V0ZM2 2V8H8V2H2ZM20 0L22 0L22 2L20 2Z"/>
+            <circle fill="#222222" cx="21" cy="1" r="4" transform="rotate(180 21 1)"/></g></svg>"""
+        square, dot = svg.shapes(io.StringIO(drawing))
+        self.assertEqual((square[0], dot[0]), ("#111111", "#222222"))
+        self.assertEqual(len(square[1]), 2)                                 # the part under the dot is left out
+        self.assertEqual(square[1][0], [(1, 2), (6, 2), (6, 7), (1, 7)])
+        self.assertTrue(svg.filled((1.5, 2.5), square[1]))
+        self.assertFalse(svg.filled((3.5, 4.5), square[1]))                 # the hole stays open
+        self.assertAlmostEqual(max(x for x, _ in dot[1][0]), 13.5)
 
 
 if __name__ == "__main__":

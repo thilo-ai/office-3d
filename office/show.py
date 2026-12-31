@@ -9,10 +9,10 @@ import time
 import bpy
 from mathutils import Vector
 
-from office import flat, glass_wall, kitchen, looks, outside
+from office import flat, glass_wall, kitchen, looks, outside, signs
 from office.flat import L
 from office.mesh import P, TAG
-from office.sizes import EYE
+from office.sizes import EYE, SIGN_TOP, SIGNS
 
 OLD = "old "                               # names of what an earlier build has left
 WATTS = 15.0
@@ -36,10 +36,10 @@ def clear():
             q.name = OLD + q.name
 
 
-def make(furnished=True, divided=True):
+def make(furnished=True, divided=True, signed=True):
     """The whole model as it is at the end. Gives back its parts by name.
 
-    Without furniture: the empty flat. Not divided: without the glass wall.
+    Without furniture: the empty flat. Not divided: without the glass wall. Not signed: without the signs.
     """
     clear()
     scene = bpy.data.scenes[0]
@@ -72,6 +72,8 @@ def make(furnished=True, divided=True):
         p["kitchen"] = kitchen.make(m)
         if divided:
             p["glass wall"] = glass_wall.make(m)
+        if signed:
+            p["signs"] = signs.make(m)
     return p
 
 
@@ -344,7 +346,7 @@ COVER_VIEW = eye(-95, 310, -3, -3, 160, 52)
 
 def build_kitchen():
     """The kitchen is put together piece by piece in the finished flat. About 26 seconds."""
-    k = make(divided=False)["kitchen"]
+    k = make(divided=False, signed=False)["kitchen"]
     dress_window()
     moves = []
 
@@ -381,7 +383,7 @@ GLASS_KITCHEN = eye(735, 285, 264, 3, 155, 40)                # from the kitchen
 
 def build_glass_wall():
     """The glass wall is put together, then the door opens and closes. About 26 seconds."""
-    g = make()["glass wall"]
+    g = make(signed=False)["glass wall"]
     dress_window()
     frame, bars = g["frame"]
 
@@ -394,3 +396,24 @@ def build_glass_wall():
     yield from play(moves, Camera([
         (0.0, HOME), (3.2, GLASS_ABOVE), (7.6, orbit(GLASS_PLACE[0], GLASS_MIDDLE, 90, 70, 32, 5.8, 50)),
         (11.4, GLASS_DESKS), (15.2, GLASS_DOOR), (18.6, GLASS_DOOR), (23.0, GLASS_DESKS), (26.0, GLASS_DESKS)]))
+
+
+SIGN_ENDS = SIGNS[0]["place"][0], SIGNS[-1]["place"][1]
+SIGNS_MIDDLE = sum(SIGN_ENDS) / 2
+SIGNS_FRONT = eye(SIGNS_MIDDLE - 25, L["y_big"] + 12, 180, 0, 172, 58)         # straight on, with the air conditioner
+SIGNS_SIDE = eye(SIGN_ENDS[1] + 53, L["south"] - 68, 246, 0, SIGN_TOP - 55, 30)      # along the wall, the terrace behind
+
+
+def build_signs():
+    """Thilo first, then Digital Cube. Every piece comes out of the room to the wall. About 28 seconds."""
+    made = make()["signs"]
+    dress_window()
+    moves, t = [], 4.0
+    for name, gap in (("Thilo", 0.11), ("Digital Cube", 0.32)):
+        for kind, wait in (("mark", gap), ("letters", 0.25)):
+            for ob in made[name][kind]:
+                moves.append((t, 0.7, slide(ob, y=-0.9)))
+                t += wait
+            t += 0.5
+    yield from play(moves, Camera([
+        (0.0, HOME), (3.8, SIGNS_FRONT), (18.5, SIGNS_FRONT), (23.5, SIGNS_SIDE), (28.0, SIGNS_SIDE)]))

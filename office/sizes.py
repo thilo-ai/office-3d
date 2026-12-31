@@ -368,3 +368,15 @@ def glass_wall(p):
     return dict(opening=(x0, y0, x1, y1), frame=(mid - g["depth"] / 2, mid + g["depth"] / 2),
                 leaf_x=(mid - g["gap"] / 2 - bar, mid - g["gap"] / 2), fixed_x=(mid + g["gap"] / 2, mid + g["gap"] / 2 + bar),
                 leaf=leaf, post=post, travel=post - leaf[0])
+
+
+# ---- the two signs on the long wall of the big office ---------------------------------------
+# All told. The shapes and colours come from two drawings in real size, 1 unit is 1 cm. They are not in
+# this repository. "place" is the distance from the terrace wall.
+SIGN_TOP = 245                       # upper edge of both, above the floor
+SIGN_LINE = 105.8                    # in the drawings: the line on which both names stand
+SIGN_THICK = dict(mark=3, letters=3.5)
+SIGNS = [                            # letters_from: everything lower than this in the drawing is a letter
+    dict(name="Thilo", file="thilo-logo-wall.svg", place=(186, 254), letters_from=77),
+    dict(name="Digital Cube", file="dc-logo-wall.svg", place=(314, 425), letters_from=85),
+]

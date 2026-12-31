@@ -20,6 +20,7 @@ VIEWS = {
     "glass closed": show.GLASS_DESKS, "glass open": show.GLASS_DESKS,
     "glass door closed": show.GLASS_DOOR, "glass door open": show.GLASS_DOOR,
     "glass kitchen closed": show.GLASS_KITCHEN, "glass kitchen open": show.GLASS_KITCHEN, "glass above": show.GLASS_ABOVE,
+    "signs front": show.SIGNS_FRONT, "signs side": show.SIGNS_SIDE,
     "cover": show.COVER_VIEW, "terrace": show.eye(-60, 560, -20, 6), "terrace view": show.eye(-120, 200, -90, 4),
 }
 
