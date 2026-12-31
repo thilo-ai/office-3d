@@ -4,7 +4,7 @@ Notes from the first plan and twelve photos of the empty rooms. The photos are n
 
 All sizes are in centimetres. **Plan** means printed on the design drawing, **drawn** means read from its lines, **estimate** means judged from a photo. Nothing has been measured in the flat yet. A size measured with a tape beats all of these.
 
-Directions: the terrace is at the *west* end, the entrance is in the *north* wall, the kitchen corner is on the *south* wall. These are only names for the sides of the plan.
+Directions: the terrace is at the *west* end, the entrance is in the *north* wall, the kitchen niche is in the *south* wall. These are only names for the sides of the plan.
 
 ## Decisions
 
@@ -14,6 +14,7 @@ Directions: the terrace is at the *west* end, the entrance is in the *north* wal
 - The outdoor unit stays on the terrace wall, lower edge 150 above the floor. The dark cover goes around it.
 - View from the terrace: office blocks far away. No car park and no shops, although the photos show them.
 - View from the office for three and the meeting room: the other wing of the same complex, about 2700 away.
+- The kitchen block goes on the east wall, against the shaft with the vent pipe. The fridge-freezer goes into the niche in the south wall, next to the wall stub. See [What we bought](what-we-bought.md).
 - No names of shops, companies or products from the photos.
 
 ## Sizes
@@ -83,7 +84,7 @@ This is what the photos show. In the bathrooms, take the look from here and the 
 | Bathroom 2 | Shower glass starts at the north wall, way in beside the toilet | Glass starts at the south wall beside the toilet, way in on the door side | **Plan:** glass from the north wall, 114 long (drawn) |
 | Bathroom 1 | Towel radiator between the door and the bathtub | Towel radiator above the end of the bathtub | **Plan:** between the door and the bathtub |
 | Bathroom 1 | Gap of 12 between bathtub and south wall | No gap | **Plan:** keep the gap |
-| Kitchen | "Kitchen wall" written on the east wall | Niche with sockets and vent is in the south wall | The niche is the same in both. Which wall gets the kitchen is open |
+| Kitchen | "Kitchen wall" written on the east wall | Niche with sockets and vent is in the south wall | The niche is the same in both. The kitchen block goes on the east wall, the fridge-freezer into the niche |
 
 The photos support two drawn depths. The TV wall is about 204 wide in photo 07, which fits bathroom 2 at 194 and not at 174. The terrace is about 140 deep in photo 12.
 
@@ -93,6 +94,5 @@ The storage is printed as 1.1 m² but drawn as 0.9 m².
 
 ## Open
 
-- Which wall gets the kitchen: the east wall, the niche in the south wall, or both. Ask before the kitchen is built.
 - Heights of doors, windows and sills, and the height of the outdoor unit's cover.
 - Look of the WC and of the basins in both bathrooms.
