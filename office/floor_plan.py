@@ -9,6 +9,7 @@ from pathlib import Path
 
 from office.sizes import (AREAS, CALC, CEILING, DIAGONAL_SMALL_OFFICE, DOOR_CLEAR, DRAWN,
                           HEIGHTS, PLAN, SIZES, TAPE, TILES, WATER, layout)
+from office.sizes import fixtures as places
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 OX, OY = 270, 215                   # where x = 0, y = 0 of the flat lies on the sheet
@@ -114,32 +115,19 @@ class Sheet:
 def fixtures(d, p):
     """Sanitary ware, radiators and air conditioners, light, only for orientation."""
     thin = dict(fill="#f1f2f4", stroke="#b5bac1", width=1)
-    s, b1, b2 = p["south"], p["bath1_s"], p["bath2_n"]
-    d.rect((p["x_wc"], p["y_small"] - 155, p["x_wc"] + 38, p["y_small"]), **thin)      # WC: cabinet
-    d.rect((p["x_wc"] + 61, 34, p["x_wc"] + 99, 48), **thin)
-    d.rect((p["x_wc"] + 63, 48, p["x_wc"] + 97, 88), extra='rx="16"', **thin)
-    m, e = p["mx"], p["mx_e"]
-    d.rect((m, 71, m + 14, 109), **thin)                                                # bathroom 1
-    d.rect((m + 14, 73, m + 54, 107), extra='rx="16"', **thin)
-    d.rect((m + 110, 0, m + 190, 46), **thin)
-    d.rect((e - 70, b1 - 162, e, b1 - 2), extra='rx="6"', **thin)
-    d.rect((e - 62, b1 - 154, e - 8, b1 - 10), extra='rx="12"', **thin)
-    d.rect((m, b2, m + 90, s), **thin)                                                  # bathroom 2
-    d.line(m + 90, b2, m + 90, b2 + 114, "#5b9bbf", 3)
-    d.rect((m + 93, s - 18, m + 183, s), **thin)
-    d.rect((m + 119, s - 32, m + 157, s - 18), **thin)
-    d.rect((m + 121, s - 72, m + 155, s - 32), extra='rx="16"', **thin)
-    d.rect((e - 45, b2 + 10, e, s - 10), **thin)
-    sx0, _, _, sy1 = p["storage"]                                                       # storage: boiler
-    d.rect((sx0 + 5, sy1 - 26, sx0 + 55, sy1), **thin)
-    d.rect((-150, 6, -50, 56), stroke="#b5bac1", extra='stroke-dasharray="5 4"')        # outdoor unit
-    grey = dict(fill="#dfe2e6", stroke="#9aa0a8", width=0.8)
-    y0, e3, mn = p["y_big"], p["e3"], p["meet_n"]
-    for box in ((13, y0, 79, y0 + 9), (15, s - 9, 95, s), (10, p["y_small"] - 9, 55, p["y_small"]),
-                (e3 - 9, 101, e3, 186), (e3 - 9, mn + 92, e3, mn + 172)):
-        d.rect(box, **grey)
-    for box in ((40, s - 22, 125, s), (20, p["y_small"] - 22, 100, p["y_small"]),
-                (e3 - 85, 0, e3 - 5, 22), (e3 - 130, s - 22, e3 - 50, s)):
+    f = places(p)
+    for name, corner in (("wc_cabinet", 0), ("wc_tank", 0), ("wc_bowl", 16),
+                         ("bath1_tank", 0), ("bath1_bowl", 16), ("bath1_basin", 0),
+                         ("bathtub", 6), ("bathtub_inside", 12), ("shower", 0)):
+        d.rect(f[name], extra=f'rx="{corner}"' if corner else "", **thin)
+    d.line(*f["shower_glass"], "#5b9bbf", 3)
+    for name, corner in (("bath2_ledge", 0), ("bath2_tank", 0), ("bath2_bowl", 16),
+                         ("bath2_cabinet", 0), ("boiler", 0)):
+        d.rect(f[name], extra=f'rx="{corner}"' if corner else "", **thin)
+    d.rect(f["outdoor_unit"], stroke="#b5bac1", extra='stroke-dasharray="5 4"')
+    for box, _ in f["radiators"]:
+        d.rect(box, fill="#dfe2e6", stroke="#9aa0a8", width=0.8)
+    for box, _ in f["coolers"]:
         d.rect(box, stroke="#9aa0a8", extra='stroke-dasharray="5 4"')
 
 
