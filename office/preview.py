@@ -2,6 +2,7 @@
 
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P office/preview.py -- FOLDER [name ...]
 A name is a view from VIEWS, or walk:SECONDS for one moment of the walk. For the furniture on the empty floor:
+cut, cut open, cut west, cut east open: from above, with cut walls.
 catalogue for all pieces side by side, or piece:NAME for one of them alone, piece:NAME:2 for its second view.
 """
 import os
@@ -11,7 +12,7 @@ import time
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from office import catalogue, glass_wall, show                                                        # noqa: E402
+from office import catalogue, glass_wall, section, show                                                        # noqa: E402
 
 VIEWS = {
     "above": show.HOME, "street": show.STREET_VIEW, "wing": show.WING_VIEW,
@@ -22,6 +23,7 @@ VIEWS = {
     "glass door closed": show.GLASS_DOOR, "glass door open": show.GLASS_DOOR,
     "glass kitchen closed": show.GLASS_KITCHEN, "glass kitchen open": show.GLASS_KITCHEN, "glass above": show.GLASS_ABOVE,
     "signs front": show.SIGNS_FRONT, "signs side": show.SIGNS_SIDE,
+    **{room: show.orbit(*view) for room, view in show.ROOM_VIEWS.items()},
     "cover": show.COVER_VIEW, "terrace": show.eye(-60, 560, -20, 6), "terrace view": show.eye(-120, 200, -90, 4),
 }
 
@@ -70,7 +72,7 @@ def furniture(folder, names):
 
 
 def flat(folder, names):
-    parts = show.make()
+    parts = show.make(filled=True)
     cam, data = camera()
     walk = show.walk_camera()
     for name in names or VIEWS:
@@ -83,12 +85,29 @@ def flat(folder, names):
         picture(cam, view, folder, name)
 
 
+def cut(folder, names):
+    """The view from above with cut walls: cut, cut west, cut east; with open doors: cut open."""
+    parts, uppers = show.above()
+    section.sink(uppers)(1)
+    cam, _ = camera()
+    for name in names:
+        for door in show.all_doors(parts):
+            for go in door:
+                go(1.0 if name.endswith(" open") else 0.0)
+        view = show.ABOVE_WEST if "west" in name else show.ABOVE_EAST if "east" in name else show.ABOVE
+        picture(cam, view, folder, name)
+
+
 def main(folder, names):
     pieces = [q for q in names if q == "catalogue" or q.startswith("piece:")]
     if pieces:
         furniture(folder, pieces)
-    if len(pieces) < len(names) or not names:
-        flat(folder, [q for q in names if q not in pieces])
+    cuts = [q for q in names if q.startswith("cut")]
+    rest = [q for q in names if q not in pieces + cuts]
+    if rest or not names:
+        flat(folder, rest)
+    if cuts:
+        cut(folder, cuts)
 
 
 if __name__ == "__main__":

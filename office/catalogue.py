@@ -10,8 +10,8 @@ from mathutils import Vector
 
 from office import chairs, desks, kitchen, looks, meeting, plants, show
 from office.mesh import P, TAG, Mesh
-from office.sizes import (BAR_STOOL, BAR_TABLE, BLOCK, DESK, DESKS, FRIDGE, LOW_PLANT, MEETING_CHAIR, MEETING_TABLE, OFFICE_CHAIR,
-                          PLANTS, PRINTER, SIDEBOARD, TALL_PLANT, TV, UPPER, UNIT_D, WHITEBOARD)
+from office.sizes import (BAR_STOOL, BAR_TABLE, BLOCK, COUNT, DESK, FRIDGE, LOW_PLANT, MEETING_CHAIR, MEETING_TABLE, OFFICE_CHAIR,
+                          PRINTER, SIDEBOARD, TALL_PLANT, TV, UPPER, UNIT_D, WHITEBOARD)
 
 PLINTH = 45                                          # under the printer
 BACKDROP = (0.597, 0.572, 0.535)                      # the empty floor and what is behind it
@@ -45,20 +45,20 @@ def block(m):
 Piece = namedtuple("Piece", "name size count make wall")       # wall: width and height of a piece of wall behind it
 three = lambda q: f"{q['width']} × {q['depth']} × {q['high']} cm"
 PIECES = {
-    "desk 140": Piece("Desk 140", f"140 × {DESK['depth']} × {DESK['high']} cm", DESKS[140], lambda m: desks.desk(m, 140), None),
-    "desk 120": Piece("Desk 120", f"120 × {DESK['depth']} × {DESK['high']} cm", DESKS[120], lambda m: desks.desk(m, 120), None),
-    "office chair": Piece("Office chair", "{width} × {depth} × {lowest} to {highest} cm".format(**OFFICE_CHAIR), 12, chairs.office_chair, None),
-    "meeting table": Piece("Meeting table", three(MEETING_TABLE), 1, meeting.meeting_table, None),
-    "meeting chair": Piece("Meeting chair", three(MEETING_CHAIR), 8, chairs.meeting_chair, None),
-    "sideboard": Piece("Sideboard", three(SIDEBOARD), 1, meeting.sideboard, None),
-    "printer": Piece("Printer", three(PRINTER), 1, meeting.printer, None),
-    "whiteboard": Piece("Whiteboard", "{width} × {high} cm".format(**WHITEBOARD), 2, meeting.whiteboard, (230, 235)),
-    "tv": Piece("TV, 65 inch", "{width} × {high} cm".format(**TV), 1, meeting.tv, (195, 235)),
-    "bar table": Piece("Bar table", three(BAR_TABLE), 1, meeting.bar_table, None),
-    "bar stool": Piece("Bar stool", three(BAR_STOOL), 4, chairs.bar_stool, None),
-    "fig": Piece("Tall plant", f"{TALL_PLANT['high']} cm high", PLANTS, lambda m: plants.fig(m, 1), None),
+    "desk 140": Piece("Desk 140", f"140 × {DESK['depth']} × {DESK['high']} cm", COUNT["desk 140"], lambda m: desks.desk(m, 140), None),
+    "desk 120": Piece("Desk 120", f"120 × {DESK['depth']} × {DESK['high']} cm", COUNT["desk 120"], lambda m: desks.desk(m, 120), None),
+    "office chair": Piece("Office chair", "{width} × {depth} × {lowest} to {highest} cm".format(**OFFICE_CHAIR), COUNT["office chair"], chairs.office_chair, None),
+    "meeting table": Piece("Meeting table", three(MEETING_TABLE), COUNT["meeting table"], meeting.meeting_table, None),
+    "meeting chair": Piece("Meeting chair", three(MEETING_CHAIR), COUNT["meeting chair"], chairs.meeting_chair, None),
+    "sideboard": Piece("Sideboard", three(SIDEBOARD), COUNT["sideboard"], meeting.sideboard, None),
+    "printer": Piece("Printer", three(PRINTER), COUNT["printer"], meeting.printer, None),
+    "whiteboard": Piece("Whiteboard", "{width} × {high} cm".format(**WHITEBOARD), COUNT["whiteboard"], meeting.whiteboard, (230, 235)),
+    "tv": Piece("TV, 65 inch", "{width} × {high} cm".format(**TV), COUNT["tv"], meeting.tv, (195, 235)),
+    "bar table": Piece("Bar table", three(BAR_TABLE), COUNT["bar table"], meeting.bar_table, None),
+    "bar stool": Piece("Bar stool", three(BAR_STOOL), COUNT["bar stool"], chairs.bar_stool, None),
+    "fig": Piece("Tall plant", f"{TALL_PLANT['high']} cm high", COUNT["tall plant"], lambda m: plants.fig(m, 1), None),
     "fig 2": Piece("", "", 0, lambda m: plants.fig(m, 2), None),
-    "snake": Piece("Low plant", f"{LOW_PLANT['high']} cm high", PLANTS, lambda m: plants.snake(m, 1), None),
+    "snake": Piece("Low plant", f"{LOW_PLANT['high']} cm high", COUNT["low plant"], lambda m: plants.snake(m, 1), None),
     "snake 2": Piece("", "", 0, lambda m: plants.snake(m, 2), None),
     "fridge": Piece("Fridge-freezer", "{width} × {depth} × {height} cm".format(**FRIDGE), 1, fridge, None),
     "kitchen": Piece("Kitchen", f"{BLOCK} × {UNIT_D} × {UPPER[1]} cm", 1, block, (300, 258)),

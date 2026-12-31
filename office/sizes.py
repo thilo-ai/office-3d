@@ -213,6 +213,7 @@ BIG_GLASS_TOP = 240                 # measured, about
 DOOR_H = 210                        # estimate, all room doors, the entrance and the storage
 LOW_PANE = 46                       # estimate, height of the low fixed pane of both windows
 NARROW_PART = 0.47                  # estimate, share of the window that has the low pane
+TERRACE_DOOR = 85                   # ours, how far the leaves of the small office open, so that they pass the radiator
 SKIRTING = (8, 1.3)                 # estimate, height and thickness
 PARAPET, RAILING = 45, 110          # estimate, terrace edge: top of the wall, top of the railing
 OUTDOOR_UNIT = 150                  # told, lower edge
@@ -416,3 +417,81 @@ BAR_STOOL = dict(width=51, depth=52, high=96,                        # order
 TALL_PLANT = dict(pot=35, high=160, pot_high=33)                     # assumed; ours: height of the pot
 LOW_PLANT = dict(pot=20, high=50, pot_high=17)                       # assumed; ours: height of the pot
 PLANTS = 2                                                           # told, of each kind
+
+
+# ---- where the furniture stands ---------------------------------------------------------------
+# Told: which piece stands in which room, along which wall, and what stands face to face. The numbers here are ours.
+COUNT = {"desk 140": DESKS[140], "desk 120": DESKS[120], "office chair": 12, "meeting table": 1, "meeting chair": 8,      # order, told
+         "sideboard": 1, "printer": 1, "whiteboard": 2, "tv": 1, "bar table": 1, "bar stool": 4, "tall plant": PLANTS, "low plant": PLANTS}
+SPARE = {"office chair": 1}          # told: bought, but in no room
+CUT = 120                            # told, height at which the walls are cut for the view from above
+BETWEEN_DESKS = 5                    # told, between two desks that stand face to face
+SIDE_BY_SIDE = 0.3                   # ours, joint between two desks that stand side by side
+OFF_WALL = 2                         # ours, free behind a piece, for the skirting
+UNDER = dict(office=20, meeting=12, stool=30)      # ours: how far a chair is pushed under its table. The meeting chair
+#                                                    stops there, because its frame meets the foot plate of the table.
+SMALL_OFFICE_X = 230                 # ours, middle of the two desks: clear of the terrace doors and of the room door
+BAR_X, BAR_Y = 611, 400              # ours, middle of the bar table: more room on the side of the kitchen
+TALL_AT = 44                         # ours, middle of a tall plant from both walls: its leaves are wide
+LOW_AT = 20                          # ours, the same for a low plant
+
+Place = namedtuple("Place", "room piece x y faces")       # the middle on the plan; faces: where its front looks to
+BACKWARDS = dict(N="S", S="N", E="W", W="E")
+AHEAD = dict(N=(0, -1), S=(0, 1), E=(1, 0), W=(-1, 0))
+
+
+def rooms(p):
+    """Every piece in the rooms, room by room, in the order in which it moves in."""
+    out = []
+
+    def put(room, piece, x, y, faces="S"):
+        out.append(Place(room, piece, x, y, faces))
+
+    def seat(room, piece, x, y, side, edge, deep, under):
+        """A chair on one side of a table. edge: from the middle of the table to its edge."""
+        dx, dy = AHEAD[side]
+        far = edge + deep / 2 - under
+        put(room, piece, x + dx * far, y + dy * far, BACKWARDS[side])
+
+    def desks(room, wide, places):
+        for x, y, side in places:
+            put(room, f"desk {wide}", x, y, side)
+        for x, y, side in places:
+            seat(room, "office chair", x, y, side, DESK["depth"] / 2, OFFICE_CHAIR["depth"], UNDER["office"])
+    half = (DESK["depth"] + BETWEEN_DESKS) / 2                       # from the gap to the middle of a desk
+    deep, off = DESK["depth"] / 2, OFF_WALL
+
+    # big office: in the middle of the desk area, two rows of three, face to face
+    x, y = p["short_x"] / 2, (p["y_big"] + p["south"]) / 2
+    desks("big office", 120, [(x + k * (120 + SIDE_BY_SIDE), y + s * half, side) for s, side in ((-1, "N"), (1, "S")) for k in (-1, 0, 1)])
+    # kitchen: the bar table between the kitchen and the wall with the fridge, two stools on each long side
+    put("kitchen", "bar table", BAR_X, BAR_Y, "E")
+    apart = (BAR_TABLE["width"] / 2 - 3 - BAR_TABLE["tube"]) / 2      # both stools fit between the legs of the table
+    for side in "WE":
+        for k in (-1, 1):
+            seat("kitchen", "bar stool", BAR_X, BAR_Y + k * apart, side, BAR_TABLE["depth"] / 2, BAR_STOOL["depth"], UNDER["stool"])
+    # small office: face to face, with their short ends at the outside wall
+    desks("small office", 140, [(SMALL_OFFICE_X - half, off + 70, "W"), (SMALL_OFFICE_X + half, off + 70, "E")])
+    # office for three: one along the hallway wall next to the door, two at the wall to the meeting room
+    t0, e3, hall_s = p["td"][0], p["e3"], p["hall"][1]
+    desks("office for three", 140, [(p["ex"] + off + deep, t0 - 3 - 70, "E"),
+                                    (e3 - off - 210 - SIDE_BY_SIDE, hall_s - off - deep, "N"), (e3 - off - 70, hall_s - off - deep, "N")])
+    put("office for three", "whiteboard", p["ex"] + 195, 0, "S")
+    # meeting room: sideboard at the outside wall in the corner by the window, table between it and the other wall
+    b, t, c = SIDEBOARD, MEETING_TABLE, MEETING_CHAIR
+    bx, by = e3 - off - b["width"] / 2, p["south"] - off - b["depth"] / 2
+    tx, ty = (p["meet_x"] + e3) / 2, (p["meet_n"] + by - b["depth"] / 2) / 2
+    put("meeting room", "sideboard", bx, by, "N")
+    put("meeting room", "printer", bx + b["width"] / 2 - 32, by, "N")
+    put("meeting room", "meeting table", tx, ty, "S")
+    for side in "NS":
+        for k in (-1.5, -0.5, 0.5, 1.5):
+            seat("meeting room", "meeting chair", tx + k * t["width"] / 4, ty, side, t["depth"] / 2, c["depth"], UNDER["meeting"])
+    put("meeting room", "tv", p["meet_x"], (p["bath2_wall"] + p["south"]) / 2, "E")
+    put("meeting room", "whiteboard", tx, p["meet_n"], "S")
+    # plants: in corners that nobody walks through
+    put("plants", "tall plant", kitchen(p)["fridge"][2] + TALL_AT + 4, p["south"] - TALL_AT, "S")      # not in front of the hob
+    put("plants", "low plant", LOW_AT, LOW_AT, "S")
+    put("plants", "tall plant", e3 - TALL_AT, TALL_AT, "S")
+    put("plants", "low plant", e3 - LOW_AT, p["meet_n"] + LOW_AT, "S")
+    return out

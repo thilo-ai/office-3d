@@ -165,7 +165,7 @@ def frame(m, wide):
               for x in (-a + 12, a - 12)], 0, (False, False))                       # the tray for the cables
     for x in (-a + 14, a - 14):
         me.box(x - 1.5, -34, under - 3, x + 1.5, -22, under)
-    x, y = wide / 2 - 24, d["depth"] / 2                                             # the buttons
+    x, y = wide / 2 - 18, d["depth"] / 2                                             # the buttons
     me.box(x - 6, y - 5, under - 2.2, x + 6, y - 0.6, under, 1)
     for k in range(4):
         me.box(x - 5 + k * 1.7, y - 0.6, under - 1.6, x - 3.8 + k * 1.7, y - 0.45, under - 0.7, 3)

@@ -9,10 +9,10 @@ import time
 import bpy
 from mathutils import Vector
 
-from office import flat, glass_wall, kitchen, looks, outside, signs
+from office import flat, glass_wall, kitchen, looks, outside, rooms, section, signs
 from office.flat import L
 from office.mesh import P, TAG
-from office.sizes import EYE, SIGN_TOP, SIGNS
+from office.sizes import AHEAD, EYE, SIGN_TOP, SIGNS
 
 OLD = "old "                               # names of what an earlier build has left
 WATTS = 15.0
@@ -36,10 +36,11 @@ def clear():
             q.name = OLD + q.name
 
 
-def make(furnished=True, divided=True, signed=True):
+def make(furnished=True, divided=True, signed=True, filled=False):
     """The whole model as it is at the end. Gives back its parts by name.
 
     Without furniture: the empty flat. Not divided: without the glass wall. Not signed: without the signs.
+    Filled: with desks, chairs, tables and plants in all rooms.
     """
     clear()
     scene = bpy.data.scenes[0]
@@ -74,6 +75,8 @@ def make(furnished=True, divided=True, signed=True):
             p["glass wall"] = glass_wall.make(m)
         if signed:
             p["signs"] = signs.make(m)
+        if filled:
+            p["rooms"] = rooms.make(m)
     return p
 
 
@@ -281,7 +284,7 @@ def build():
     one_by_one(16.4, 0.12, 0.5, [rise(o) for o in p["frames"]])
     one_by_one(17.2, 0.14, 0.6, [drop(o) for o, _, _ in p["doors"]])
     for i, (frame, glass) in enumerate(p["windows"]):
-        moves += [(18.8 + i * 0.35, 0.7, drop(frame)), (19.2 + i * 0.35, 0.7, drop(glass))]
+        moves += [(18.8 + i * 0.25, 0.7, drop(ob)) for ob in (frame, glass) if ob]
     one_by_one(20.8, 0.8, 2.2, [s.show for s in p["oak"]])
     one_by_one(24.6, 0.3, 0.6, [rise(p["skirting"][0])])
     one_by_one(25.0, 0.45, 1.2, [s.show for s in p["tiles"] + [p["terrace_floor"]]])
@@ -417,3 +420,94 @@ def build_signs():
             t += 0.5
     yield from play(moves, Camera([
         (0.0, HOME), (3.8, SIGNS_FRONT), (18.5, SIGNS_FRONT), (23.5, SIGNS_SIDE), (28.0, SIGNS_SIDE)]))
+
+
+# ---- everything into the rooms ------------------------------------------------------------------
+ROOM_VIEWS = {                                                # what orbit() takes: a point, turn, down, away, lens
+    "big office": (241, 410, 60, 10, 74, 8.0, 50), "kitchen": (622, 420, 60, 14, 72, 7.2, 50),
+    "small office": (239, 104, 60, 10, 72, 6.8, 50), "office for three": (1342, 142, 60, 10, 74, 6.8, 50),
+    "meeting room": (1342, 450, 60, 10, 75, 7.0, 50), "plants": (MID[0], MID[1], 40, 4, 74, 15.0, 50)}
+PACE = {"big office": (0.42, 6.4), "kitchen": (0.40, 4.0), "small office": (0.5, 4.4), "office for three": (0.42, 5.2),
+        "meeting room": (0.34, 7.2), "plants": (0.6, 5.0)}     # seconds between two pieces, seconds for the room
+
+
+def arrive(piece):
+    """Chairs come in level to their table, things on the wall come to the wall, all others come from above."""
+    if "chair" in piece.place.piece or "stool" in piece.place.piece:
+        dx, dy = AHEAD[piece.place.faces]
+        return slide(piece.holder, x=-dx * 0.7, y=-dy * 0.7)
+    if piece.place.piece in rooms.ON_WALL:
+        dx, dy = AHEAD[piece.place.faces]
+        return slide(piece.holder, x=dx * 0.8, y=dy * 0.8)
+    return drop(piece.holder, 1.2)
+
+
+def build_rooms():
+    """Everything moves in, room by room. About 37 seconds."""
+    p = make(filled=True)
+    pieces = p["rooms"]
+    for body, _, _ in p["lamps"]:                             # from above they would cover the tables; their light stays
+        body.scale = (0, 0, 0)
+    dress_window()
+    moves, keys, t = [], [(0.0, HOME)], 2.4
+    for room, (gap, seconds) in PACE.items():
+        view = ROOM_VIEWS[room]
+        here = [q for q in pieces if q.place.room == room]
+        moves += [(t + i * gap, 0.8, arrive(q)) for i, q in enumerate(here)]
+        keys += [(t, orbit(*view)), (t + seconds - 1.6, orbit(view[0], view[1], view[2], view[3] - 8, view[4], view[5], view[6]))]
+        t += seconds
+    yield from play(moves, Camera(keys + [(t + 0.8, HOME), (t + 2.6, HOME)]))
+
+
+ABOVE = orbit(MID[0] - 5, MID[1], 0, 0, 83, 17.4, 62)         # everything, almost straight from above
+ABOVE_WEST = orbit(400, 300, 30, -10, 62, 10.5, 50)
+ABOVE_EAST = orbit(1240, 304, 30, 10, 62, 9.6, 50)
+
+
+def all_doors(p):
+    """For every door a function that opens it: 0 is closed, 1 is wide open."""
+    def turning(ob, closed, wide):
+        return lambda k: setattr(ob.rotation_euler, "z", closed + (wide - closed) * k)
+
+    def sliding(ob):
+        start = ob.location.y
+        return lambda k: setattr(ob.location, "y", start + ob["slides"] * k)
+    out = [[turning(ob, closed, ob["wide open"])] for ob, closed, _ in p["doors"]]
+    leaves = [[ob for ob in pair if ob] for pair in p["windows"]]
+    out += [[turning(ob, 0.0, ob["wide open"]) for ob in pair] for pair in leaves if "wide open" in pair[0]]
+    out += [[sliding(ob) for ob in pair] for pair in leaves if "slides" in pair[0]]
+    return out + [[lambda k: glass_wall.slide_door(p["glass wall"]["door"], k)]]
+
+
+def above():
+    """The finished flat on plain grey, still with whole walls, all doors closed. Gives back its parts and the upper halves."""
+    p = make(filled=True)
+    section.ground(bpy.data.scenes[0].world, p)
+    for ob in p["ceilings"]:
+        bpy.data.objects.remove(ob)
+    for body, lamp, _ in p["lamps"]:                           # they hang on the ceiling
+        for ob in (body, lamp):
+            bpy.data.objects.remove(ob)
+    for door in all_doors(p):
+        for go in door:
+            go(0.0)
+    return p, section.split(p)
+
+
+def build_above():
+    """The walls sink to the cut, then all doors open and close again. About 34 seconds."""
+    p, uppers = above()
+    dress_window()
+    doors = all_doors(p)
+    moves = [(2.0, 3.0, section.sink(uppers))]
+    for i, door in enumerate(doors):
+        start, stay = 10.5 + i * 0.45, 9.0
+
+        def swing(k, door=door, long=stay + 2.8):
+            t = k * long
+            for go in door:
+                go(soft(min(t / 1.4, 1)) - soft(min(max(t - stay - 1.4, 0) / 1.4, 1)))
+        moves.append((start, stay + 2.8, swing))
+    yield from play(moves, Camera([
+        (0.0, HOME), (5.4, ABOVE), (8.6, ABOVE), (11.6, ABOVE_WEST), (15.6, ABOVE_WEST), (18.8, ABOVE_EAST), (24.0, ABOVE_EAST),
+        (28.0, ABOVE), (34.0, ABOVE)]))
