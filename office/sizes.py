@@ -408,7 +408,11 @@ PRINTER = dict(width=40, depth=40, high=30)                          # order
 MEETING_CHAIR = dict(width=45, depth=64, high=100,                   # order
                      seat=47)                                        # assumed
 WHITEBOARD = dict(width=180, high=120,                               # order
-                  depth=2, frame=1.6, above=80)                      # assumed; ours: lower edge above the floor
+                  depth=2, frame=2.5,                                # assumed
+                  above=90, tray=(120, 7, 1.9))                      # ours: lower edge, above the wall switch; pen tray: length, how far
+#                                                                      its front is from the wall, height
+BOARD_AT = {"meeting room": (120, 300), "office for three": (170, 350)}      # told: from the TV wall, from the wall with the door
+SLATS = dict(count=50, wide=2.7, depth=2.1, felt=0.9)                # ours; told: oak, the whole free wall, floor to ceiling
 TV = dict(width=145, high=83, depth=6, screen=(144, 81), above=95)   # assumed, 65 inch; ours: lower edge
 BAR_TABLE = dict(width=120, depth=70, high=105,                      # order
                  thick=2.5, tube=4)                                  # ours
@@ -476,7 +480,7 @@ def rooms(p):
     t0, e3, hall_s = p["td"][0], p["e3"], p["hall"][1]
     desks("office for three", 140, [(p["ex"] + off + deep, t0 - 3 - 70, "E"),
                                     (e3 - off - 210 - SIDE_BY_SIDE, hall_s - off - deep, "N"), (e3 - off - 70, hall_s - off - deep, "N")])
-    put("office for three", "whiteboard", p["ex"] + 195, 0, "S")
+    put("office for three", "whiteboard", p["ex"] + sum(BOARD_AT["office for three"]) / 2, 0, "S")
     # meeting room: sideboard at the outside wall in the corner by the window, table between it and the other wall
     b, t, c = SIDEBOARD, MEETING_TABLE, MEETING_CHAIR
     bx, by = e3 - off - b["width"] / 2, p["south"] - off - b["depth"] / 2
@@ -487,8 +491,8 @@ def rooms(p):
     for side in "NS":
         for k in (-1.5, -0.5, 0.5, 1.5):
             seat("meeting room", "meeting chair", tx + k * t["width"] / 4, ty, side, t["depth"] / 2, c["depth"], UNDER["meeting"])
-    put("meeting room", "tv", p["meet_x"], (p["bath2_wall"] + p["south"]) / 2, "E")
-    put("meeting room", "whiteboard", tx, p["meet_n"], "S")
+    put("meeting room", "tv", p["meet_x"] + SLATS["depth"], (p["bath2_wall"] + p["south"]) / 2, "E")
+    put("meeting room", "whiteboard", p["meet_x"] + sum(BOARD_AT["meeting room"]) / 2, p["meet_n"], "S")
     # plants: in corners that nobody walks through
     put("plants", "tall plant", kitchen(p)["fridge"][2] + TALL_AT + 4, p["south"] - TALL_AT, "S")      # not in front of the hob
     put("plants", "low plant", LOW_AT, LOW_AT, "S")

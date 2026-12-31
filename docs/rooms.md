@@ -11,8 +11,8 @@ The office chairs are pushed 20 under the desk, as when somebody works there. Th
 | Big office | six desks of 120 in two rows of three, face to face, 5 apart; six office chairs |
 | Kitchen | bar table and four stools between the kitchen and the wall with the fridge |
 | Small office | two desks of 140, face to face, 5 apart, short ends at the outside wall; two office chairs |
-| Office for three | one desk of 140 at the hallway wall next to the door, two at the wall to the meeting room; three office chairs; a whiteboard |
-| Meeting room | table, eight chairs, sideboard in the corner by the window with the printer on it, TV, a whiteboard |
+| Office for three | one desk of 140 at the hallway wall next to the door, two at the wall to the meeting room; three office chairs; a whiteboard on the long outside wall, from 170 to 350 from the wall with the door |
+| Meeting room | table, eight chairs, sideboard in the corner by the window with the printer on it; TV on oak slats, opposite the window; a whiteboard on the wall to the office for three, from 120 to 300 from the TV wall |
 | Plants | tall: beside the fridge, office for three; low: small office, meeting room |
 
 The twelfth office chair is a spare and is not drawn.
@@ -27,7 +27,7 @@ The twelfth office chair is a spare and is not drawn.
 | Small office, chair on the door side | 118 |
 | Office for three, desk at the hallway wall | 264 |
 | Office for three, the other two | 155, and 81 to the plant |
-| **Meeting room, north side** | **32** to the whiteboard |
+| **Meeting room, north side** | **32** to the whiteboard, **27** to its pen tray |
 | **Meeting room, south side** | **34** to the sideboard, 79 beside it |
 | Bar stools | 61 to the glass wall, 83 to the kitchen |
 
@@ -42,7 +42,7 @@ The twelfth office chair is a spare and is not drawn.
 | Kitchen, bar table to the wall of the WC | 119 |
 | Small office, below the desks | 65 |
 | Office for three, way in | 86 beside the open door |
-| Meeting room, TV to the table | 111 |
+| Meeting room, TV to the table | 109 |
 | Meeting room, table to the radiator | 108 |
 | Meeting room, way in beside bathroom 2 | 107 |
 | Hallway | 107; about 44 while the storage stands open |
@@ -54,4 +54,4 @@ The twelfth office chair is a spare and is not drawn.
 
 ## Too narrow
 
-The meeting room is too narrow for walking behind the chairs: the window side and the printer are reached only through 32 or 34. With the sideboard under the TV, the table could move to the middle of the room, and about 55 would stay free on both sides.
+The meeting room is too narrow for walking behind the chairs: the window side and the printer are reached only through 27 or 34. The sideboard stays where it is; this is decided. With the sideboard under the TV, the table could move to the middle of the room, and about 55 would stay free on both sides.

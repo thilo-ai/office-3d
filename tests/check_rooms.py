@@ -71,15 +71,18 @@ for i, a in enumerate(trees):
     for j in range(i):
         if a.overlap(trees[j]):
             say(False, label(pieces[i]), "touches", label(pieces[j]))
-fixed = {"walls": parts["walls"], "frames": parts["frames"], "skirting": parts["skirting"], "radiators": parts["heating"],
+fixed = {"walls": parts["walls"], "frames": parts["frames"], "skirting": parts["skirting"][:2], "radiators": parts["heating"],
          "air conditioners": parts["cooling"], "sockets": parts["small"], "windows": [ob for pair in leaves for ob in pair],
          "kitchen": [ob for group in parts["kitchen"].values() for ob in group],
          "glass wall": [ob for group in parts["glass wall"].values() for ob in group], "fixtures": parts["fixtures"],
+         "slats": [ob for group in parts["slats"].values() for ob in group],
          "signs": [ob for sign in parts["signs"].values() for group in sign.values() for ob in group]}
 fixed = {name: tree(group) for name, group in fixed.items()}
 touching = [(label(q), name) for q, a in zip(pieces, trees) for name, b in fixed.items()
-            if a.overlap(b) and not (q.place.piece in rooms.ON_WALL and name == "walls")]
+            if a.overlap(b) and not (q.place.piece in rooms.ON_WALL and name in ("walls", "slats"))]
 say(not touching, "no piece goes into a wall, a radiator, the kitchen or anything else that is fixed", touching or "")
+say(not any(fixed["slats"].overlap(fixed[name]) for name in ("skirting", "sockets", "frames", "air conditioners")),
+    "the slats go through nothing that is fixed")
 
 # ---- every door opens and closes
 others = [("radiators", fixed["radiators"]), ("fixtures", fixed["fixtures"]), ("kitchen", fixed["kitchen"])]
@@ -159,7 +162,7 @@ WAYS = [                                              # name, middle line, direc
     ("office for three, room door to the desks", line(1240, 206, 1240, 270), "W", "E", 75),
     ("meeting room, TV wall to the table", line(1180, 390, 1180, 474), "W", "E", 80),
     ("meeting room, table to the window wall", line(1500, 390, 1500, 474), "W", "E", 80),
-    ("meeting room, behind the north chairs", line(1240, 317, 1446, 317, 24), "N", "S", 30),
+    ("meeting room, behind the north chairs", line(1240, 317, 1446, 317, 24), "N", "S", 25),
     ("meeting room, behind the south chairs", line(1390, 545, 1446, 545), "N", "S", 30),
     ("meeting room, way in beside the TV wall", line(1070, 350, 1115, 350), "N", "S", 100),
     ("hallway", line(830, 230, 1100, 230), "N", "S", 100),

@@ -40,7 +40,7 @@ WANT = {
     "office chair": three(OFFICE_CHAIR), "meeting table": three(MEETING_TABLE), "meeting chair": three(MEETING_CHAIR),
     "printer": three(PRINTER), "bar table": three(BAR_TABLE), "bar stool": three(BAR_STOOL),
     "sideboard": (SIDEBOARD["width"], None, SIDEBOARD["high"]),                 # the handles stand out in front
-    "whiteboard": (WHITEBOARD["width"], WHITEBOARD["depth"], WHITEBOARD["high"]), "tv": three(TV),
+    "whiteboard": (WHITEBOARD["width"], WHITEBOARD["tray"][1], WHITEBOARD["high"]), "tv": three(TV),
     "fig": (None, None, TALL_PLANT["high"]), "fig 2": (None, None, TALL_PLANT["high"]),
     "snake": (None, None, LOW_PLANT["high"]), "snake 2": (None, None, LOW_PLANT["high"]),
     "fridge": (FRIDGE["width"], FRIDGE["depth"], FRIDGE["height"]), "kitchen": (BLOCK, None, UPPER[1]),

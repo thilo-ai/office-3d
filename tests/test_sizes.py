@@ -3,8 +3,8 @@ import io
 import unittest
 
 from office import svg
-from office.sizes import (BETWEEN_DESKS, BLOCK, CEILING, COUNT, DESK, FILLER, FRIDGE, GLASS_WALL, SIGN_TOP, SIGNS, SIZES, SPARE, TAPE, UNITS, UPPER,
-                          fixtures, glass_wall, kitchen, layout, rooms)
+from office.sizes import (BETWEEN_DESKS, BLOCK, BOARD_AT, CEILING, COUNT, DESK, FILLER, FRIDGE, GLASS_WALL, SIGN_TOP, SIGNS, SIZES, SLATS, SPARE, TAPE, TV, UNITS,
+                          UPPER, WHITEBOARD, fixtures, glass_wall, kitchen, layout, rooms)
 
 L = layout()
 
@@ -86,6 +86,20 @@ class PlanGivesBackTheTape(unittest.TestCase):
                          {("big office", 6), ("small office", 2), ("office for three", 3)})         # told
         north, south = ({q.y for q in places if q.piece == "desk 120" and q.faces == side} for side in "NS")
         self.assertEqual(min(south) - max(north) - DESK["depth"], BETWEEN_DESKS)
+
+
+    def test_the_tv_wall_and_the_boards(self):
+        half = WHITEBOARD["width"] / 2
+        boards = {q.room: q for q in rooms(L) if q.piece == "whiteboard"}
+        start = {"meeting room": L["meet_x"], "office for three": L["ex"]}
+        for room, told in {"meeting room": (120, 300), "office for three": (170, 350)}.items():
+            self.assertEqual((boards[room].x - half - start[room], boards[room].x + half - start[room]), told)
+            self.assertEqual(BOARD_AT[room][1] - BOARD_AT[room][0], WHITEBOARD["width"])
+        self.assertEqual((boards["meeting room"].y, boards["office for three"].y), (L["meet_n"], 0))
+        tv = next(q for q in rooms(L) if q.piece == "tv")
+        self.assertAlmostEqual(tv.x - L["meet_x"], SLATS["depth"])
+        self.assertGreater(tv.y - TV["width"] / 2, L["bath2_wall"])
+        self.assertLess(SLATS["count"] * SLATS["wide"], now("tv_wall"))
 
 
 class DrawingsAreReadRight(unittest.TestCase):

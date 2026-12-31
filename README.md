@@ -17,6 +17,7 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 | `office/flat.py` | walls, doors, windows, floors, bathrooms, radiators, air conditioners, ceilings, lamps |
 | `office/kitchen.py` | the kitchen block and the fridge-freezer, from the drawing in the order |
 | `office/glass_wall.py` | the glass wall with its sliding door, between the kitchen and the desks |
+| `office/slats.py` | the oak slats behind the TV, on the whole wall from floor to ceiling |
 | `office/signs.py` | the two signs on the long wall, cut from their drawings |
 | `office/desks.py` | the desk with riser, monitors and laptop; the screens show the code of this repository |
 | `office/chairs.py` | the office chair, the brown meeting chair, the bar stool |
@@ -36,6 +37,7 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 - The two signs, piece by piece, from the front and from the side: `office/send.sh signs_build` (about 28 seconds). The two drawings are not in this repository: put them in a folder and name it in `OFFICE_SIGNS`. Without them the model has no signs.
 - The furniture on an empty floor, one piece after another: `office/send.sh furniture_work furniture_meeting furniture_rest` (about 28, 35 and 36 seconds). All pieces side by side: `office/send.sh furniture_all` (about 27 seconds).
 - Everything moves in, room by room: `office/send.sh rooms_build` (about 37 seconds). Then the walls cut at 120, from above, all doors open and close: `office/send.sh rooms_above` (about 34 seconds).
+- The oak slats behind the TV, before and after from one place, and then both whiteboards: `office/send.sh tv_wall_build` (about 34 seconds).
 - Small pictures without a window: `Blender -b --factory-startup -P office/preview.py -- FOLDER above terrace walk:9.5`. For the furniture: `catalogue`, or one piece, such as `"piece:office chair"`
 - Checks: `python3 -m unittest`, and `Blender -b --factory-startup -P tests/check_model.py`, which measures the finished model with rays and compares it with the tape, the kitchen with its drawing, the glass wall with its opening, and the signs with their places. `tests/check_furniture.py`, run the same way, measures every piece of furniture and compares it with our list. `tests/check_rooms.py` checks that nothing touches in the rooms, that every door opens, and prints the free widths.
 
@@ -55,6 +57,8 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 - Furniture: width, depth and height are from the orders or told. The inner proportions of the sideboard, the table column with its plate and the chairs are read from photos. No photo exists of the desk frame, the bar table, the bar stool, the printer, the whiteboard and the TV: their shape is ours. The colour of the "vintage fabric" is ours too, a worn grey-brown.
 - Fridge-freezer: the display is where the photo shows it, left of the middle. The kitchen drawing has it more to the right. The photo is confirmed.
 - The office chair is drawn 129 high, the middle of 125 to 133.
-- Places in the rooms: told are the rooms, the walls and what stands face to face. Ours: the exact places, the TV on the wall beside bathroom 2, one whiteboard in the meeting room and one in the office for three, and the places of the plants.
+- Places in the rooms: told are the rooms, the walls and what stands face to face. Told later: the TV on the wall opposite the window, and both whiteboards to the centimetre. Ours: the other exact places and the places of the plants.
+- TV wall: told are oak slats on the whole free wall, 198 wide, from floor to ceiling. Ours: 50 slats, 2.7 wide and 1.3 apart, on black felt, 2.1 thick together. The skirting on this wall goes away.
+- Whiteboards: told are the places, a visible frame and a pen tray. Ours: the frame 2.5 wide in dark aluminium, the tray 120 long and 5 deep, and the lower edge at 90, so that the switch in the office for three stays free. That switch is about 73 high, measured in the photo.
 - Terrace doors: the leaves of the small office open 85 degrees, so that they pass the radiator. The north leaf of the big one is fixed, the south one slides.
 - Plants: the kinds and the pots are ours, a fiddle-leaf fig of 160 and a snake plant of 50.
