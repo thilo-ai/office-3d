@@ -59,7 +59,7 @@ class Mesh:
         return self.rings([oval(x, y, z, r, r, n) for z in (z0, z1)], mat)
 
     def tube(self, points, r, mat=0, n=8):
-        """A round bar along a line of points."""
+        """A round bar along a line of points. r: the radius, or a list with one for every point."""
         from mathutils import Vector
         pts, rings, side = [Vector(q) for q in points], [], None
         for i, q in enumerate(pts):
@@ -68,7 +68,8 @@ class Mesh:
                 side = way.cross(Vector((0, 0, 1)) if abs(way.z) < 0.9 else Vector((1, 0, 0)))
             side = (side - way * side.dot(way)).normalized()      # carried along, so the bar never twists
             up = way.cross(side)
-            rings.append([tuple(q + r * (math.cos(a) * side + math.sin(a) * up))
+            thick = r[i] if isinstance(r, list) else r
+            rings.append([tuple(q + thick * (math.cos(a) * side + math.sin(a) * up))
                           for a in (2 * math.pi * k / n for k in range(n))])
         return self.rings(rings, mat)
 

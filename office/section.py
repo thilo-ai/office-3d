@@ -6,7 +6,7 @@ import bmesh
 import bpy
 from mathutils import Matrix
 
-from office import looks, rooms
+from office import looks, rooms, server_room
 from office.flat import L
 from office.mesh import TAG, Mesh
 from office.sizes import CUT
@@ -53,6 +53,7 @@ def belongs_to_walls(parts):
         out += group
     for group in parts.get("pictures", {}).values():
         out += group
+    out += server_room.objects(parts["server room"], "vent", "pipe", "hoses")
     for piece in parts["rooms"]:
         if piece.place.piece in rooms.ON_WALL:
             out += [q for ob in piece.parts for q in rooms.family(ob)]

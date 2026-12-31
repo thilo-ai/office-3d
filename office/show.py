@@ -9,7 +9,7 @@ import time
 import bpy
 from mathutils import Vector
 
-from office import flat, glass_wall, kitchen, looks, outside, pictures, rooms, section, signs, slats
+from office import flat, glass_wall, kitchen, looks, outside, pictures, rooms, section, server_room, signs, slats
 from office.flat import L
 from office.mesh import P, TAG
 from office.sizes import AHEAD, EYE, SIGN_TOP, SIGNS, SLATS
@@ -44,7 +44,8 @@ def make(furnished=True, divided=True, signed=True, filled=False):
     """The whole model as it is at the end. Gives back its parts by name.
 
     Without furniture: the empty flat. Not divided: without the glass wall. Not signed: without the signs.
-    Filled: with desks, chairs, tables and plants in all rooms, with the slats on the TV wall and the pictures.
+    Filled: with desks, chairs, tables and plants in all rooms, with the slats on the TV wall and the pictures,
+    and with the server room instead of the WC.
     """
     clear()
     scene = bpy.data.scenes[0]
@@ -67,7 +68,7 @@ def make(furnished=True, divided=True, signed=True, filled=False):
         frames=flat.door_frames(m), doors=flat.doors(m), windows=flat.windows(m),
         oak=flat.oak_floors(m), skirting=flat.skirtings(m), tiles=flat.tile_floors(m),
         terrace_floor=flat.terrace_floor(m), wall_tiles=flat.wall_tiles(m),
-        fixtures=flat.bathrooms(m) + flat.storage(m) + flat.cabinets(m),
+        fixtures=([] if filled else flat.wc(m)) + flat.bathrooms(m) + flat.storage(m) + flat.cabinets(m),
         heating=flat.radiators(m), cooling=flat.coolers(m) + flat.outdoor_unit(m),
         small=flat.small_things(m), ceilings=flat.ceilings(m), lamps=flat.ceiling_lights(m, WATTS))
     for ob, _, opened in p["doors"]:
@@ -83,6 +84,7 @@ def make(furnished=True, divided=True, signed=True, filled=False):
             p["rooms"] = rooms.make(m)
             p["slats"] = slats.make(m)
             p["pictures"] = pictures.make(m)
+            p["server room"] = server_room.make(m)
             p["skirting"][2].hide_render = p["skirting"][2].hide_viewport = True
     return p
 
@@ -525,6 +527,49 @@ def build_pictures():
             dx, dy = AHEAD[pictures.PLACES[name][3]]
             moves += [(t + 0.4 + i * 1.3, 1.1, slide(ob, x=dx * 0.6, y=dy * 0.6)) for ob in made[name]]
     yield from play(moves, Camera(keys))
+
+
+# ---- the server room -------------------------------------------------------------------------------
+SERVER_ABOVE = orbit(556, 112, 60, 0, 73, 4.6, 50)            # steep, so that the south wall does not hide the rack
+SERVER_HALL = eye(735, 178, -84, 9, 160, 40)                  # through the open door: its leaf hides the rack
+SERVER_ROOM = eye(551, 203, 1, 19, 152, 27)                   # just inside, with the door closed again
+SERVER_VENT = eye(551, 203, 1, -14, 152, 27)                  # the same place, looking up to the vent
+
+
+def server_door(p):
+    """A function that opens the door of the server room: 0 is closed, 1 is wide open."""
+    ob, closed, _ = next(q for q in p["doors"] if q[0].name.startswith("leaf WC"))
+    return lambda k: setattr(ob.rotation_euler, "z", closed + (ob["wide open"] - closed) * k)
+
+
+def leave(ob):
+    """The way out: up, faster and faster."""
+    come = drop(ob, 2.2)
+    return lambda k: come(1 - k)
+
+
+def build_server_room():
+    """The old things go, then floor, rack and cooling unit; the door opens, and we step in. About 38 seconds."""
+    p = make(filled=True)
+    old, s, door = flat.wc(p["materials"]), p["server room"], server_door(p)
+    dress_window()
+    lamp = min(p["lamps"], key=lambda q: (q[0].location - Vector(P(560, 125, 255))).length)[0]      # it would hide the room from above
+    moves = [(3.8 + i * 0.7, 0.9, leave(ob)) for i, ob in enumerate(old)]
+    moves += [(5.8, 1.8, s["floor"].show)]
+    moves += [(7.8, 0.6, slide(ob, y=0.4)) for ob in s["vent"]]
+    moves += [(8.6, 0.9, drop(ob, 1.8)) for ob in s["rack"]]
+    for i, group in enumerate(s["devices"]):
+        moves += [(9.8 + i * 0.45, 0.7, slide(ob, y=0.7)) for ob in group]
+    moves += [(14.6, 0.7, drop(ob, 1.0)) for ob in s["fan"]] + [(15.2, 0.7, slide(ob, y=0.5)) for ob in s["pipe"]]
+    moves += [(15.9, 0.9, rise(s["hoses"][0])), (16.6, 1.0, slide(s["unit"][0], y=0.9)), (17.6, 0.9, rise(s["hoses"][1]))]
+
+    def swing(k):                                              # open from 19.2, closed again behind us at 31.4
+        t = k * 12.2
+        door(soft(min(t / 2.4, 1)) - soft(min(max(t - 10.0, 0) / 2.2, 1)))
+    moves += [(19.2, 12.2, swing), (22.4, 0.5, grow(lamp))]
+    yield from play(moves, Camera([
+        (0.0, HOME), (3.4, SERVER_ABOVE), (22.2, SERVER_ABOVE), (25.4, SERVER_HALL), (26.6, SERVER_HALL),
+        (27.6, eye(640, 166, -80, 10, 158, 34)), (29.0, eye(560, 194, -20, 16, 154, 28)), (30.2, SERVER_ROOM), (33.6, SERVER_ROOM), (35.4, SERVER_VENT), (38.0, SERVER_VENT)]))
 
 
 ABOVE = orbit(MID[0] - 5, MID[1], 0, 0, 83, 17.4, 62)         # everything, almost straight from above

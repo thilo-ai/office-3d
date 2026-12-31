@@ -389,6 +389,11 @@ def make():
         pot_light=dict(rough=0.7, build=speckle((0.60, 0.575, 0.535), (0.68, 0.655, 0.615), 45)),
         pot_dark=dict(rough=0.6, build=speckle((0.060, 0.062, 0.066), (0.085, 0.087, 0.092), 60)),
         led=dict(colour=(1.0, 0.98, 0.94), glow=9.0),
+        # server room
+        antistatic=dict(rough=0.5, build=tiles((0.235, 0.265, 0.29), (0.285, 0.315, 0.34), joint=(0.15, 0.17, 0.19))),
+        hose=dict(colour=(0.72, 0.72, 0.71), rough=0.5),
+        led_green=dict(colour=(0.05, 0.85, 0.22), glow=3.0),
+        note=dict(colour=(0.95, 0.60, 0.06), rough=0.6, glow=0.15),
         # the screens
         screen=dict(colour=(0.0125, 0.0155, 0.022), rough=0.25, glow=1.0),
         screen_side=dict(colour=(0.0075, 0.0095, 0.014), rough=0.25, glow=1.0),

@@ -416,6 +416,36 @@ def pictures(p):
     return out
 
 
+# ---- the server room instead of the WC -----------------------------------------------------------
+# Told: a standing rack of 18 units, 60 deep, where the toilet was; a small free-standing cooling unit; the warm air of
+# both goes into the vent high on the wall behind the toilet; the door opens inwards. The room itself is not measured.
+SERVER_FLOOR = 0.4                   # assumed, thickness of the anti-static floor on the tiles
+SERVER_RACK = dict(units=18, depth=60,                               # told
+                   unit=4.445,                                       # the common rack unit
+                   width=60, high=95,                                # assumed
+                   first=9, behind=12, side=10,                      # ours: lower edge of the lowest unit, free behind it, to the east wall
+                   computer=(18, 18, 5))                             # assumed: width, depth, height
+SERVER_UNITS = [("ups", 3), ("blank", 3), ("nas", 2), ("blank", 1), ("computers", 3), ("computers", 3),       # ours, from the
+                ("blank", 1), ("switch", 1), ("blank", 1)]                                                    # bottom to the top
+COOLING_UNIT = dict(width=40, depth=36, high=75,                     # assumed
+                    side=4, behind=32)                               # ours: to the west wall, free behind it for the hose
+VENT = dict(x=80, z=225, r=8, plate=24,                              # ASSUMED, all of it: middle from the west wall, height, opening
+            words="VENT: ASSUMED", sign=(44, 8, 240))                # the sign beside it: width, height, lower edge
+HOSES = dict(rack=6.25, unit=7.5,                                    # assumed, radius
+             out=13, down=22, fan=9, from_unit=52)                   # ours: middle of the pipe from the wall, how far it comes down,
+#                                                                      height of the fan on the rack, height of the outlet of the unit
+
+
+def server_room(p):
+    """Where the rack and the cooling unit stand on the plan. Both look to the south."""
+    r, c, wall = SERVER_RACK, COOLING_UNIT, 34
+    x1, y0 = p["x_wc_e"] - r["side"], wall + r["behind"]
+    ux, uy = p["x_wc"] + c["side"], wall + c["behind"]
+    return dict(rack=(x1 - r["width"], y0, x1, y0 + r["depth"]), middle=x1 - r["width"] / 2,
+                unit=(ux, uy, ux + c["width"], uy + c["depth"]), unit_middle=ux + c["width"] / 2,
+                sign=(p["x_wc"] + p["x_wc_e"]) / 2)
+
+
 # ---- the furniture ------------------------------------------------------------------------
 # Width, depth and height are from the orders or told. "photo" means read from a photo of the piece,
 # "assumed" is a common size, "ours" is a choice for the model.

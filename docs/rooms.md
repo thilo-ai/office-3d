@@ -13,6 +13,7 @@ The office chairs are pushed 20 under the desk, as when somebody works there. Th
 | Small office | two desks of 140, face to face, 5 apart, short ends at the outside wall; two office chairs |
 | Office for three | one desk of 140 at the hallway wall next to the door, two at the wall to the meeting room; three office chairs; a whiteboard on the long outside wall, from 170 to 350 from the wall with the door |
 | Meeting room | table, eight chairs, sideboard in the corner by the window with the printer on it; TV on oak slats, opposite the window; a whiteboard on the wall to the office for three, from 120 to 300 from the TV wall |
+| Server room, instead of the WC | rack of 18 units (60 × 60, 95 high) where the toilet was, with a UPS, a NAS, four small computers and a switch; cooling unit beside it; both blow their warm air into the vent, whose place is **assumed** |
 | Plants | tall: beside the fridge, office for three; low: small office, meeting room |
 
 The twelfth office chair is a spare and is not drawn.
@@ -50,7 +51,7 @@ The third picture in the big office hangs 1 above the double socket on that wall
 | Big office, desks to the glass wall | 68; 64 when its door is open |
 | Kitchen, stools to the worktop | 83 |
 | Kitchen, in front of the hob | 98 |
-| Kitchen, bar table to the wall of the WC | 119 |
+| Kitchen, bar table to the wall of the server room | 119 |
 | Small office, below the desks | 65 |
 | Office for three, way in | 86 beside the open door |
 | Meeting room, TV to the table | 109 |
