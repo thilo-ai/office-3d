@@ -1,6 +1,6 @@
 """The plan must give back the measured sizes. Run: python3 -m unittest"""
 import unittest
-from office.sizes import BLOCK, FILLER, FRIDGE, SIZES, TAPE, UNITS, UPPER, kitchen, layout
+from office.sizes import BLOCK, CEILING, FILLER, FRIDGE, GLASS_WALL, SIZES, TAPE, UNITS, UPPER, glass_wall, kitchen, layout
 
 L = layout()
 
@@ -55,6 +55,15 @@ class PlanGivesBackTheTape(unittest.TestCase):
         self.assertEqual(places["block"][1] - L["kitchen"][0], 4)           # what stays open at the hallway end
         self.assertLess(places["fridge"][2], L["vent_x"])
         self.assertEqual(places["fridge"][2] - places["fridge"][0], FRIDGE["width"])
+
+    def test_the_glass_wall_fits(self):
+        g, place = GLASS_WALL, glass_wall(L)
+        x0, y0, x1, y1 = place["opening"]
+        self.assertEqual((y1 - y0, x1 - x0, CEILING), (g["opening"], g["thick"], g["height"]))      # told = plan
+        self.assertEqual(place["leaf"][1] - place["leaf"][0], 100)
+        self.assertLess(place["leaf"][1] + place["travel"], y1)             # the open leaf stays inside the wall
+        self.assertGreater(place["leaf_x"][0], x0)
+        self.assertLess(place["fixed_x"][1], x1)
 
 
 if __name__ == "__main__":

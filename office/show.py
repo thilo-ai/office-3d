@@ -9,7 +9,7 @@ import time
 import bpy
 from mathutils import Vector
 
-from office import flat, kitchen, looks, outside
+from office import flat, glass_wall, kitchen, looks, outside
 from office.flat import L
 from office.mesh import P, TAG
 from office.sizes import EYE
@@ -36,8 +36,11 @@ def clear():
             q.name = OLD + q.name
 
 
-def make(furnished=True):
-    """The whole model as it is at the end. Gives back its parts by name. Without furniture: the empty flat."""
+def make(furnished=True, divided=True):
+    """The whole model as it is at the end. Gives back its parts by name.
+
+    Without furniture: the empty flat. Not divided: without the glass wall.
+    """
     clear()
     scene = bpy.data.scenes[0]
     col = bpy.data.collections.new(TAG)
@@ -67,6 +70,8 @@ def make(furnished=True):
     glow(m, 1.0)
     if furnished:
         p["kitchen"] = kitchen.make(m)
+        if divided:
+            p["glass wall"] = glass_wall.make(m)
     return p
 
 
@@ -339,7 +344,7 @@ COVER_VIEW = eye(-95, 310, -3, -3, 160, 52)
 
 def build_kitchen():
     """The kitchen is put together piece by piece in the finished flat. About 26 seconds."""
-    k = make()["kitchen"]
+    k = make(divided=False)["kitchen"]
     dress_window()
     moves = []
 
@@ -364,3 +369,28 @@ def build_cover():
     dress_window()
     yield from play([(1.0, 0.8, drop(unit, 0.6)), (2.6, 1.6, slide(cover, y=1.0))], Camera([
         (0.0, eye(-90, 420, -3, 0, 160, 45)), (4.6, COVER_VIEW), (8.0, eye(-80, 230, -8, -6, 165, 52))]))
+
+
+GLASS_PLACE = glass_wall.PLACE["opening"]
+GLASS_MIDDLE = (GLASS_PLACE[1] + GLASS_PLACE[3]) / 2
+GLASS_ABOVE = orbit(GLASS_PLACE[0], GLASS_MIDDLE, 90, 62, 38, 6.4, 50)
+GLASS_DESKS = eye(105, 480, 76, 2, 150, 44)                   # from the desks, the kitchen behind the glass
+GLASS_DOOR = eye(150, 440, 67, 5, 155, 42)                    # closer, towards the door
+GLASS_KITCHEN = eye(735, 285, 264, 3, 155, 40)                # from the kitchen, the terrace behind the glass
+
+
+def build_glass_wall():
+    """The glass wall is put together, then the door opens and closes. About 26 seconds."""
+    g = make()["glass wall"]
+    dress_window()
+    frame, bars = g["frame"]
+
+    def door(k):                                               # open, wait, closed again; 9 seconds
+        t = k * 9.0
+        glass_wall.slide_door(g["door"], soft(min(t / 2.2, 1)) - soft(min(max(t - 6.8, 0) / 2.2, 1)))
+    moves = [(12.6, 9.0, door), (3.2, 1.2, rise(frame)), (4.6, 1.0, rise(bars))]
+    moves += [(6.0 + i * 0.7, 0.9, drop(o, 1.2)) for i, o in enumerate(g["panes"])]
+    moves += [(8.2, 1.2, slide(o, x=-1.0)) for o in g["door"]]
+    yield from play(moves, Camera([
+        (0.0, HOME), (3.2, GLASS_ABOVE), (7.6, orbit(GLASS_PLACE[0], GLASS_MIDDLE, 90, 70, 32, 5.8, 50)),
+        (11.4, GLASS_DESKS), (15.2, GLASS_DOOR), (18.6, GLASS_DOOR), (23.0, GLASS_DESKS), (26.0, GLASS_DESKS)]))

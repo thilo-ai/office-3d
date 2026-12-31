@@ -15,14 +15,16 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 | `office/sizes.py` | all sizes, the doors, and the places of fixtures and lamps |
 | `office/flat.py` | walls, doors, windows, floors, bathrooms, radiators, air conditioners, ceilings, lamps |
 | `office/kitchen.py` | the kitchen block and the fridge-freezer, from the drawing in the order |
+| `office/glass_wall.py` | the glass wall with its sliding door, between the kitchen and the desks |
 | `office/outside.py` | street, green strip, boulevard, lawns, office blocks, courtyard, the other wing |
 | `office/looks.py` | all materials and the sky, from formulas |
 | `office/show.py` | the build in steps, and the walk |
 
 - In the open Blender window: `office/send.sh flat_build` (about 38 seconds), then `office/send.sh flat_walk` (about 25 seconds). Both show the empty flat.
 - The kitchen, piece by piece: `office/send.sh kitchen_build` (about 26 seconds). The cover on the terrace: `office/send.sh cover_build` (about 8 seconds).
+- The glass wall, with its door opening and closing: `office/send.sh glass_build` (about 26 seconds).
 - Small pictures without a window: `Blender -b --factory-startup -P office/preview.py -- FOLDER above terrace walk:9.5`
-- Checks: `python3 -m unittest`, and `Blender -b --factory-startup -P tests/check_model.py`, which measures the finished model with rays and compares it with the tape, and the kitchen with its drawing.
+- Checks: `python3 -m unittest`, and `Blender -b --factory-startup -P tests/check_model.py`, which measures the finished model with rays and compares it with the tape, the kitchen with its drawing, and the glass wall with its opening.
 
 ### Not measured, chosen for the model
 
@@ -34,4 +36,5 @@ All sizes of the flat are in `office/sizes.py`. The floor plan is drawn from it 
 - Kitchen, not on the drawing: basin on the left and drainer on the right, the rings on the hob, the depths of the hood, sink and hob. The spout of the tap is turned to the front.
 - Also not on the drawing, asked for later: the handle of the oven, the same as the other handles, and the pipe from the hood to the vent outlet. Its way and thickness are ours.
 - Fridge-freezer: 2 free behind it and beside it, for the skirting and the socket.
+- Glass wall, **not ordered yet**, drawn as if it were agreed. Told: opening 330 × 261, wall 14 thick, black frame, clear glass, sliding door of 100. The bars of 3.5 are from the maker. Ours: two fixed panes beside the door, the frame 8 deep in the middle of the 14, the leaf on the side of the desks, the handle. The door is at the end by the small office and opens along the fixed glass; 96.5 is then free to walk through.
 - Cover of the outdoor unit: size of the holes and of the box from the photo. The holes are black surfaces, so the unit never shows.

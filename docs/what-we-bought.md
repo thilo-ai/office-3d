@@ -74,6 +74,14 @@ These were added in a message. The message gives the items, the screen sizes, an
 | number open | Plant, tall, on the floor | pot 35 | pot 35 | 160 with pot | the kind is assumed |
 | number open | Plant, small | pot 20 | pot 20 | 50 with pot | the kind is assumed |
 
+## Planned, not ordered yet
+
+| Qty | Item | Width | Depth | Height | Notes |
+|---|---|---|---|---|---|
+| 1 | Glass wall with a sliding door, between the kitchen and the desks | 330 (told) | frame 8 (assumed), in a wall of 14 (told) | 261 (told) | black frame, clear glass, sliding door 100 wide (told); two fixed panes beside it (assumed) |
+
+It is drawn as if it were agreed. Replace the assumed sizes when the offer is there.
+
 ## Where the kitchen goes
 
 - **Kitchen block:** on the east wall, pushed against the shaft with the vent pipe. The hob and the hood are then at the shaft end, and the oven is at the other end.
