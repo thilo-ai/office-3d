@@ -298,3 +298,44 @@ def lamps(p):
         (690, 95), (955, 230),
         (p["x_wc"] + 70, 125), (m + 150, 90), (m + 165, p["bath2_n"] + 90), (-90, 110),
     ]
+
+
+# ---- the kitchen, from the drawing in the order ------------------------------------------
+# u runs along the front from the left end (the hallway end), d out of the wall, z up.
+# Heights and widths are printed on the drawing or read from its lines; "ours" means that
+# no source has the number.
+BLOCK = 276                         # printed
+FILLER = 6                          # printed
+UNITS = [("oven", 60), ("dishwasher", 60), ("sink", 60), ("drawers", 90)]     # printed, left to right
+UNIT_D, UPPER_D = 60, 35            # on the drawing as common sizes, not on the order
+PLINTH = 12                         # printed
+WORKTOP, WORKTOP_T = 88, 4          # printed; the thickness is drawn
+OVEN_TOP = 113                      # printed
+OVEN = (45, 103)                    # drawn, lower and upper edge of the oven front
+OVEN_WINDOW = (6, 54, 51, 91)       # drawn, u0 u1 inside the unit, z0 z1
+UPPER = (146, 242)                  # printed, three wall units above oven, dishwasher and sink
+HANDLE = (16, 1.6)                  # drawn, width and height
+HANDLE_UP, HANDLE_DOWN = 4.4, 3     # drawn: upper edge to the top of a front; wall units: lower edge to the bottom
+HOOD = dict(z=152.5, width=90, lip=6, cone=(50, 30), cone_top=190, chimney=20, top=242,     # printed and drawn
+            depth=50, cone_depth=(38, 24))                                                  # ours
+SINK = dict(width=50, high=1.5, depth=50, basin=(4, 30, 10, 46))              # width, height drawn; the rest ours
+TAP = dict(u=42, high=22, reach=20, side=10, end=5)     # drawn, but the reach is ours: 10 of it is seen from the front
+HOB = dict(width=70, high=1, depth=52)                                        # width, height drawn; depth ours
+FRIDGE = dict(width=70, depth=67, height=203, split=68, screen=(50, 60, 150, 166))    # order; split and screen drawn
+FRIDGE_GAP = 2                      # ours, room for the skirting and the socket behind it
+
+OUTLET = dict(back=14, z=238, inner=6, outer=7, proud=5)       # estimate from the photo; on the side of the vent block
+PIPE = dict(r=5.8, z=252, bend=7, beside=7, out=16)     # ours: middle 252 high, 7 from the vent block, 16 out of the outlet
+
+
+def kitchen(p):
+    """Where the block and the fridge stand on the plan."""
+    y1 = p["kitchen"][1]                                 # pushed against the vent block
+    x0 = p["short_x"] + SIZES["short_wall_t"].now + FRIDGE_GAP
+    back = p["south"] - FRIDGE_GAP
+    return dict(block=(p["kx"] - UNIT_D, y1 - BLOCK, p["kx"], y1),
+                fridge=(x0, back - FRIDGE["depth"], x0 + FRIDGE["width"], back))
+
+
+# The cover of the outdoor unit: closed, with rows of small holes as in photo 04.
+COVER_HOLES = dict(across=3.0, rows=5.2, high=3.6, top=2.2, bottom=0.8)       # estimate

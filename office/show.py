@@ -9,7 +9,7 @@ import time
 import bpy
 from mathutils import Vector
 
-from office import flat, looks, outside
+from office import flat, kitchen, looks, outside
 from office.flat import L
 from office.mesh import P, TAG
 from office.sizes import EYE
@@ -36,8 +36,8 @@ def clear():
             q.name = OLD + q.name
 
 
-def make():
-    """The whole model as it is at the end. Gives back its parts by name."""
+def make(furnished=True):
+    """The whole model as it is at the end. Gives back its parts by name. Without furniture: the empty flat."""
     clear()
     scene = bpy.data.scenes[0]
     col = bpy.data.collections.new(TAG)
@@ -65,6 +65,8 @@ def make():
     for ob, _, opened in p["doors"]:
         ob.rotation_euler.z = opened
     glow(m, 1.0)
+    if furnished:
+        p["kitchen"] = kitchen.make(m)
     return p
 
 
@@ -199,6 +201,17 @@ def drop(ob, high=1.6):
     return go
 
 
+def slide(ob, x=0.0, y=0.0):
+    """Comes in level, from x, y metres away on the plan."""
+    end = ob.location.copy()
+
+    def go(k):
+        left = 1 - land(k)
+        ob.scale = [min(k * 5, 1.0)] * 3
+        ob.location = (end.x + x * left, end.y - y * left, end.z)
+    return go
+
+
 def turn_leaf(ob, a, b):
     def go(k):
         ob.rotation_euler.z = a + (b - a) * soft(k)
@@ -232,7 +245,7 @@ def play(moves, camera):
         yield 0.01
 
 
-# ---- the two jobs --------------------------------------------------------------------
+# ---- the jobs -------------------------------------------------------------------------
 MID = (L["e3"] / 2 - 40, L["south"] / 2)
 HOME = orbit(*MID, 40, 0, 66, 16.2, 50)                       # the whole flat from above
 STREET_VIEW = orbit(-1500, 300, 0, -68, 20, 62, 42)           # towards the terrace side
@@ -241,7 +254,7 @@ WING_VIEW = orbit(1500, 300, 0, 62, 24, 40, 42)               # towards the othe
 
 def build():
     """The flat rises piece by piece. About 38 seconds."""
-    p = make()
+    p = make(furnished=False)
     dress_window()
     moves = []
 
@@ -310,6 +323,44 @@ def walk_camera(before=2.8):
 
 def walk():
     """Through the empty rooms at eye level. The model is made new from the code first."""
-    make()
+    make(furnished=False)
     dress_window()
     yield from play([], walk_camera())
+
+
+BLOCK_BOX, FRIDGE_BOX = kitchen.PLACE["block"], kitchen.PLACE["fridge"]
+MIDDLE = (BLOCK_BOX[1] + BLOCK_BOX[3]) / 2
+KITCHEN_ABOVE = orbit(700, MIDDLE, 80, 125, 42, 6.5, 52)
+KITCHEN_CORNER = eye(400, 285, 126, 6, 165, 42)               # the block and the fridge
+KITCHEN_WHOLE = eye(300, 245, 121, 6, 150, 52)                # all of it, with the fridge
+KITCHEN_FRONT = eye(60, MIDDLE, 90, 0, 125, 98)               # straight on, as on the drawing
+COVER_VIEW = eye(-95, 310, -3, -3, 160, 52)
+
+
+def build_kitchen():
+    """The kitchen is put together piece by piece in the finished flat. About 26 seconds."""
+    k = make()["kitchen"]
+    dress_window()
+    moves = []
+
+    def one_by_one(start, gap, seconds, goes):
+        moves.extend((start + i * gap, seconds, go) for i, go in enumerate(goes))
+    one_by_one(3.2, 0, 0.8, [slide(o, x=-1.2) for o in k["plinth"]])
+    one_by_one(4.0, 0.45, 0.7, [drop(o, 1.2) for o in k["bodies"]])
+    one_by_one(6.7, 0.5, 0.8, [drop(o, 1.0) for o in k["worktops"]])
+    one_by_one(8.0, 0.4, 0.7, [slide(o, x=-0.9) for o in k["fronts"]])
+    one_by_one(12.4, 0.6, 0.7, [drop(o, 0.6) for o in k["top"]])
+    one_by_one(14.6, 0.6, 0.8, [slide(o, x=-0.9) for o in k["uppers"]])
+    one_by_one(16.6, 1.0, 0.9, [slide(o, x=-0.9) for o in k["hood"]])
+    one_by_one(18.8, 0, 1.4, [slide(o, y=-1.6) for o in k["fridge"]])
+    yield from play(moves, Camera([
+        (0.0, HOME), (3.4, KITCHEN_ABOVE), (8.4, orbit(700, MIDDLE, 80, 118, 38, 6.0, 52)),
+        (12.6, KITCHEN_CORNER), (18.2, eye(390, 280, 125, 6, 163, 43)), (23.0, KITCHEN_WHOLE), (26.0, KITCHEN_WHOLE)]))
+
+
+def build_cover():
+    """The closed cover goes over the outdoor unit on the terrace. About 8 seconds."""
+    unit, cover = make(furnished=False)["cooling"][-2:]
+    dress_window()
+    yield from play([(1.0, 0.8, drop(unit, 0.6)), (2.6, 1.6, slide(cover, y=1.0))], Camera([
+        (0.0, eye(-90, 420, -3, 0, 160, 45)), (4.6, COVER_VIEW), (8.0, eye(-80, 230, -8, -6, 165, 52))]))

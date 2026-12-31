@@ -79,6 +79,51 @@ near = max((ob.matrix_world @ Vector(c)).x * 100 for ob in scene.objects if ob.n
 print("nearest office block, from the terrace edge:", round(-172 - near), "cm")
 bad += -172 - near < 14980
 
+# the kitchen: the finished pieces against the numbers of the drawing (u from the hallway end, z from the floor)
+def extent(name, mat=None):
+    """x0, x1, y0, y1, z0, z1 on the plan in cm, of one object or of its faces with one material."""
+    ob = scene.objects[name]
+    me = ob.data
+    use = {i for f in me.polygons if mat is None or me.materials[f.material_index].name == mat for i in f.vertices}
+    q = [ob.matrix_world @ me.vertices[i].co * 100 for i in use]
+    return (min(v.x for v in q), max(v.x for v in q), min(-v.y for v in q), max(-v.y for v in q),
+            min(v.z for v in q), max(v.z for v in q))
+
+
+LEFT_END = L["kitchen"][1] - 276
+DRAWING = [                                            # name, material, u0, u1, z0, z1; None: not on the drawing
+    ("plinth", None, 0, 276, 0, 12), ("filler", None, 0, 6, 12, 84), ("oven", "oven", 6, 66, 45, 103),
+    ("oven", "oven_window", 12, 60, 51, 91), ("worktop oven", None, 6, 66, 109, 113),
+    ("worktop", None, 66, 276, 84, 88), ("front dishwasher", None, 66, 126, 12, 84),
+    ("front sink", None, 126, 186, 12, 84), ("front drawer 1", None, 186, 276, 12, 36),
+    ("front drawer 2", None, 186, 276, 36, 60), ("front drawer 3", None, 186, 276, 60, 84),
+    ("front dishwasher", "steel", 88, 104, 78, 79.6), ("front drawer 1", "steel", 223, 239, 30, 31.6),
+    ("oven", "steel", 28, 44, 97, 98.6),               # not drawn: like the handles of the other fronts
+    ("sink", "brushed", 131, 181, None, 89.5), ("hob", "oven", 196, 266, 88, 89),
+    ("upper unit over oven", "fango", 6, 66, 146, 242), ("upper unit over dishwasher", "fango", 66, 126, 146, 242),
+    ("upper unit over sink", "fango", 126, 186, 146, 242), ("upper unit over oven", "steel", 28, 44, 149, 150.6),
+    ("hood", "brushed", 186, 276, 152.5, 242)]
+for name, mat, *want in DRAWING:
+    x0, x1, y0, y1, z0, z1 = extent(name, mat)
+    got = (y0 - LEFT_END, y1 - LEFT_END, z0, z1)
+    wrong = max(abs(a - b) for a, b in zip(got, want) if b is not None) > 0.2 or x1 > L["kx"] + 0.01      # joints are 0.15
+    bad += wrong
+    print("WRONG" if wrong else "ok   ", "kitchen,", name, mat or "", [round(v, 1) for v in got], "drawing", want)
+q = [scene.objects["pipe"].matrix_world @ v.co * 100 for v in scene.objects["pipe"].data.vertices]
+q = [(v.x, -v.y, v.z) for v in q]
+in_wall = [v for v in q if v[0] > L["kx"] or v[1] > L["south"] or (v[0] > L["vent_x"] and v[1] > L["kitchen"][1])]
+compare("pipe, points inside a wall", len(in_wall), 0)
+print("pipe: under the ceiling", round(CEILING - max(v[2] for v in q), 1), "cm")
+bad += max(v[2] for v in q) > CEILING - 1
+mouth = [v for v in q if v[0] > L["vent_x"] - 1.1 and v[1] > L["kitchen"][1]]
+compare("pipe, its end in the outlet, height", sum(v[2] for v in mouth) / len(mouth), 238)
+compare("pipe, its end in the outlet, from the wall", L["south"] - sum(v[1] for v in mouth) / len(mouth), 14)
+x0, x1, y0, y1, z0, z1 = extent("fridge")
+compare("fridge, width", x1 - x0, 70)
+compare("fridge, height", z1 - z0, 203)
+compare("fridge, short wall to its side", x0 - (L["short_x"] + 14), 2)
+compare("fridge, wall to its back", L["south"] - y1, 2)
+
 # the walk: how close does the camera come to anything
 cam, nearest = show.walk_camera(), (1e9, 0)
 t = 2.8

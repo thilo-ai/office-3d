@@ -62,11 +62,11 @@ From left to right, seen from the front. Heights are from the floor.
 
 ## Not on the orders
 
-These were added in a message. The message gives the items, the screen sizes, and the numbers except for the plants. Every size in this table is assumed.
+These were added in a message. The message gives the items, the screen sizes, and the numbers except for the plants. Every size in this table is assumed, unless it is marked.
 
 | Qty | Item | Width | Depth | Height | Notes |
 |---|---|---|---|---|---|
-| 1 | Kitchen tap | | reach 20 | 30 above the worktop | the order leaves it out |
+| 1 | Kitchen tap | | reach 20 | 22 above the worktop (drawn) | the order leaves it out, the kitchen drawing shows it |
 | 1 | TV, 65 inch, meeting room | 145 | 6 | 83 | screen 144 × 81 |
 | 22 | Monitor, 27 inch, two on every desk | 61 | 5, foot 20 | panel 36, with foot 45 | screen 60 × 34; foot 25 wide |
 | 11 | Monitor riser, white, one on every desk | 100 | 25 | 12 | carries both monitors |
@@ -100,7 +100,7 @@ The order does not say how the extension is fixed to the top.
 - **Kitchen, width:** 6 + 60 + 60 + 60 + 90 = 276. Correct.
 - **Kitchen, wall units:** 146 + 96 = 242, below the ceiling at 261. Correct.
 - **Kitchen on the east wall:** 280 is free between the shaft and the other wall stub (measured), so 4 stays open at the oven end. The water connections are behind the unit with the sink.
-- **Fridge-freezer in the niche:** 70 of 246, so 176 stays free. It is about 67 deep and the wall stub is 58 (measured), so it sticks out about 9.
+- **Fridge-freezer in the niche:** 70 of 246, so 176 stays free. It is about 67 deep and the wall stub is 58 (measured), so it sticks out about 9. In the model 2 stay free behind it for the skirting and the socket, so it is 11.
 - **Monitors on the desks of 120:** two monitors in a straight line are 61 + 61 = 122, which is 2 too wide. Turned inwards by 15 degrees they take 118 and fit. On the desks of 140 they fit either way.
 - **Riser and laptop:** 25 + 24 = 49 of the 80 depth. They fit one behind the other.
 - **TV:** 145 on the plain wall of 198 (measured) in the meeting room. It fits.

@@ -15,7 +15,16 @@ from office import show                                                        #
 VIEWS = {
     "above": show.HOME, "street": show.STREET_VIEW, "wing": show.WING_VIEW,
     "wet": show.orbit(1000, 304, 30, 4, 62, 11.5, 50),
-    "terrace": show.eye(-60, 560, -20, 6), "terrace view": show.eye(-120, 200, -90, 4),
+    "kitchen": show.KITCHEN_CORNER, "kitchen above": show.KITCHEN_ABOVE, "kitchen front": show.KITCHEN_FRONT,
+    "kitchen whole": show.KITCHEN_WHOLE,
+    "cover": show.COVER_VIEW, "terrace": show.eye(-60, 560, -20, 6), "terrace view": show.eye(-120, 200, -90, 4),
+}
+
+# Without perspective, for comparing with a drawing: a view, and how many metres the picture is wide
+_x0, _y0, _x1, _ = show.FRIDGE_BOX
+FLAT_VIEWS = {
+    "block flat": (show.eye(690, show.MIDDLE, 90, 0, 128), 4.5),
+    "fridge flat": (show.eye((_x0 + _x1) / 2, _y0 - 30, 180, 0, 128), 4.5),
 }
 
 
@@ -30,7 +39,11 @@ def main(folder, names):
     scene.render.resolution_x, scene.render.resolution_y = 1280, 764
     walk = show.walk_camera()
     for name in names or VIEWS:
-        view = walk.at(float(name.split(":")[1])) if name.startswith("walk:") else VIEWS[name]
+        data.type = "ORTHO" if name in FLAT_VIEWS else "PERSP"
+        if name in FLAT_VIEWS:
+            view, data.ortho_scale = FLAT_VIEWS[name]
+        else:
+            view = walk.at(float(name.split(":")[1])) if name.startswith("walk:") else VIEWS[name]
         x, y, z, turn, down, data.lens = view
         cam.location = (x, y, z)
         cam.rotation_euler = show.direction(turn, down).to_track_quat("-Z", "Y").to_euler()

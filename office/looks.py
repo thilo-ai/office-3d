@@ -133,6 +133,14 @@ def speckle(colour, other, scale, detail=4):
     return build
 
 
+def brushed(n):
+    """Stainless steel with fine lines that run sideways."""
+    x, y, z = n.xyz(n.where())
+    lines = n.noise(n.vec(n.m("MULTIPLY", n.m("ADD", x, y), 2.0), 0.0, n.m("MULTIPLY", z, 420.0)), 1.0, 3, 0.6)
+    return {"Base Color": n.mix(lines, (0.50, 0.505, 0.51), (0.66, 0.665, 0.67)),
+            "Roughness": n.m("ADD", 0.30, n.m("MULTIPLY", lines, 0.16))}
+
+
 def lawn(n):
     w = n.where()
     c = n.mix(n.step(n.noise(w, 0.06, 3), 0.35, 0.65), (0.085, 0.19, 0.035), (0.15, 0.27, 0.06))
@@ -224,6 +232,17 @@ def make():
         taupe_wall=dict(build=tiles(taupe, (0.34, 0.29, 0.24), wall=True, size=(60, 120))),
         stone_wall=dict(build=tiles(grey, (0.29, 0.275, 0.25), wall=True, size=(60, 120), patches=0.55)),
         terrace_tiles=dict(build=tiles((0.42, 0.41, 0.385), (0.52, 0.51, 0.48), joint=(0.18, 0.17, 0.16))),
+        # kitchen
+        tortora=dict(colour=(0.50, 0.435, 0.36), rough=0.6, spec=0.3),
+        fango=dict(colour=(0.20, 0.165, 0.135), rough=0.65, spec=0.3),
+        worktop=dict(rough=0.45, build=speckle((0.026, 0.026, 0.028), (0.05, 0.05, 0.052), 60)),
+        brushed=dict(metal=0.85, build=brushed),
+        oven=dict(colour=(0.012, 0.012, 0.013), rough=0.08),
+        oven_window=dict(colour=(0.055, 0.055, 0.058), rough=0.06),
+        marks=dict(colour=(0.35, 0.35, 0.36), rough=0.4),
+        # terrace
+        cover=dict(colour=(0.030, 0.029, 0.029), rough=0.42),
+        hole=dict(colour=(0.0, 0.0, 0.0), rough=1.0, spec=0.0),
         # outside
         asphalt=dict(rough=0.95, build=speckle((0.095, 0.097, 0.10), (0.13, 0.13, 0.135), 3), far=True),
         marking=dict(colour=(0.78, 0.78, 0.76), rough=0.8),
