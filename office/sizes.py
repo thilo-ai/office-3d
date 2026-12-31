@@ -203,3 +203,98 @@ def layout(which="now"):
         b1d=(b1d0, b1d1), md=(md0, md1), b2d=(b2d0, b2d1), td=(td0, td1),
         tw=(tw0, tw1), mw=(mw0, mw1), sg=(sg0, sg1), bg=(bg0, bg1),
     )
+
+
+# ---- heights and places for the model -------------------------------------------------
+# "estimate" means judged from a photo or chosen by us, because no plan has a number.
+SILL, WINDOW_TOP = 61, 61 + 186     # measured
+SMALL_GLASS_TOP = 245               # measured, about
+BIG_GLASS_TOP = 240                 # measured, about
+DOOR_H = 210                        # estimate, all room doors, the entrance and the storage
+LOW_PANE = 46                       # estimate, height of the low fixed pane of both windows
+NARROW_PART = 0.47                  # estimate, share of the window that has the low pane
+SKIRTING = (8, 1.3)                 # estimate, height and thickness
+PARAPET, RAILING = 45, 110          # estimate, terrace edge: top of the wall, top of the railing
+OUTDOOR_UNIT = 150                  # told, lower edge
+EYE = 160                           # height of the camera in the walk
+STREET_LEVEL = -600                 # estimate, the ground below our floor
+PLANK = (14, 180)                   # estimate, width and length of an oak plank
+TILE = 60                           # estimate, side of a tile
+WING_AWAY = 2700                    # told, our facade to the other wing
+BLOCKS_AWAY = 15000                 # told, the first glass office blocks
+
+
+def openings(p):
+    """Every door: its hole in the wall, the clear part, how it hangs, and if it stands open.
+
+    along: the axis of the wall. face: the side of the wall the leaf is level with.
+    to: the direction the leaf swings to, on the other axis.
+    """
+    nib, md1 = p["md"]
+    mid = DOOR_CLEAR / 2
+    small = (p["door"][0] + p["door"][1]) / 2
+    e0, e1 = p["entry"]
+    b0, b1 = p["b1d"]
+    t0, t1 = p["td"]
+    hall_n, hall_s = p["hall"]
+    sx0, sy0, sx1, _ = p["storage"]
+    return [
+        dict(name="entrance", box=(e0, -OUTER_WALL, e1, 0), along="x", clear=(e0 + 4, e1 - 4),
+             hinge=1, face=0, to=-1, open=False),
+        dict(name="small office", box=(p["door"][0], p["y_small"], p["door"][1], p["y_big"]),
+             along="x", clear=(small - mid, small + mid), hinge=1, face=p["y_small"], to=-1, open=True),
+        dict(name="WC", box=(p["x_wc_e"], p["wcd0"], p["x_wc_out"], p["wcd1"]), along="y",
+             clear=(p["wcd0"], p["wcd1"]), hinge=0, face=p["x_wc_out"], to=-1, open=False),
+        dict(name="bathroom 1", box=(b0, p["bath1_s"], b1, hall_n), along="x",
+             clear=(b0 + 4, b1 - 4), hinge=0, face=hall_n, to=-1, open=False),
+        dict(name="office for three", box=(p["mx_e"], t0, p["ex"], t1), along="y",
+             clear=(t1 - 10 - DOOR_CLEAR, t1 - 10), hinge=1, face=p["ex"], to=1, open=True),
+        dict(name="meeting room", box=(nib, hall_s, md1, p["meet_n"]), along="x",
+             clear=(nib + 4, md1 - 4), hinge=0, face=p["meet_n"], to=1, open=True),
+        dict(name="bathroom 2", box=(p["b2d"][0], p["bath2_wall"], p["b2d"][1], p["bath2_n"]),
+             along="x", clear=(nib + 4, nib + 76), hinge=0, face=p["bath2_wall"], to=1, open=False),
+        dict(name="storage", box=(sx0, hall_s, sx1, sy0), along="x", clear=(sx0, sx1),
+             hinge=2, face=hall_s, to=-1, open=False),
+    ]
+
+
+def fixtures(p):
+    """Places of everything that is already there, as rectangles on the plan."""
+    s, b1, b2 = p["south"], p["bath1_s"], p["bath2_n"]
+    w, m, e, e3, mn = p["x_wc"], p["mx"], p["mx_e"], p["e3"], p["meet_n"]
+    ys, y0 = p["y_small"], p["y_big"]
+    sx0, _, _, sy1 = p["storage"]
+    return dict(
+        wc_cabinet=(w, ys - 155, w + 38, ys),
+        wc_tank=(w + 61, 34, w + 99, 48), wc_bowl=(w + 63, 48, w + 97, 88),
+        bath1_tank=(m, 71, m + 14, 109), bath1_bowl=(m + 14, 73, m + 54, 107),
+        bath1_basin=(m + 110, 0, m + 190, 46),
+        bathtub=(e - 70, b1 - 162, e, b1 - 2), bathtub_inside=(e - 62, b1 - 154, e - 8, b1 - 10),
+        shower=(m, b2, m + 90, s), shower_glass=(m + 90, b2, m + 90, b2 + 114),
+        bath2_ledge=(m + 93, s - 18, m + 183, s), bath2_tank=(m + 119, s - 32, m + 157, s - 18),
+        bath2_bowl=(m + 121, s - 72, m + 155, s - 32), bath2_cabinet=(e - 45, b2 + 10, e, s - 10),
+        boiler=(sx0 + 5, sy1 - 26, sx0 + 55, sy1), outdoor_unit=(-150, 6, -50, 56),
+        # radiators and air conditioners: box, and the side of the plan they look to
+        radiators=[((13, y0, 79, y0 + 9), "S"), ((15, s - 9, 95, s), "N"),
+                   ((10, ys - 9, 55, ys), "N"), ((e3 - 9, 101, e3, 186), "W"),
+                   ((e3 - 9, mn + 92, e3, mn + 172), "W")],
+        coolers=[((40, s - 22, 125, s), "N"), ((20, ys - 22, 100, ys), "N"),
+                 ((e3 - 85, 0, e3 - 5, 22), "S"), ((e3 - 130, s - 22, e3 - 50, s), "N")],
+    )
+
+
+# Lower and upper edge of the radiators, in the order above. Only the 55 is measured.
+RADIATOR_H = [(10, 72), (10, 72), (10, 72), (12, 55), (12, 55)]
+COOLER_H = (218, 246)               # estimate
+
+
+def lamps(p):
+    """Ceiling lamps: the first six are drawn on the measured plan, the others are ours."""
+    y0, m = p["y_big"], p["mx"]
+    return [
+        (150, y0 + 194), (641, y0 + 110), (621, y0 + 255),
+        (SIZES["small_w"].now / 2, SIZES["small_d"].now / 2),
+        (p["ex"] + 222, 142), (p["meet_x"] + 222, p["meet_n"] + 154),
+        (690, 95), (955, 230),
+        (p["x_wc"] + 70, 125), (m + 150, 90), (m + 165, p["bath2_n"] + 90), (-90, 110),
+    ]
