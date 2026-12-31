@@ -196,7 +196,7 @@ def pipe(m):
 
 
 def fridge(m):
-    """Looks to the north. On the drawing the screen is on the right, so it is at the short wall."""
+    """Looks to the north. The place of the screen is from the photo of the fridge."""
     x0, y0, x1, y1 = PLACE["fridge"]
     f = FRIDGE
     me = Mesh("fridge", m["brushed"], m["dark"], m["oven"])
@@ -205,8 +205,8 @@ def fridge(m):
     me.box(0, 0, 1.5, f["width"], door - 0.6, f["height"], 0)
     me.box(2, 2, 0, f["width"] - 2, door - 2, 1.5, 1)
     me.box(0.6, door - 0.6, 2, f["width"] - 0.6, door, f["height"] - 0.6, 1)
-    me.box(0, door, 1.5, f["width"], f["depth"], f["split"] - 0.4)
-    me.box(0, door, f["split"] + 0.4, f["width"], f["depth"], f["height"])
+    me.box(0, door, 1.5, f["width"], f["depth"], f["split"] - 0.4, [0, 1, 0, 0, 0, 0])          # dark inside the joint
+    me.box(0, door, f["split"] + 0.4, f["width"], f["depth"], f["height"], [1, 0, 0, 0, 0, 0])
     a0, a1, b0, b1 = f["screen"]
     me.box(a0, f["depth"] - 0.5, b0, a1, f["depth"] + 0.1, b1, 2)
     return me.object(((x0 + x1) / 2, (y0 + y1) / 2, 0))
