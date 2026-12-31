@@ -60,10 +60,12 @@ class Mesh:
     def tube(self, points, r, mat=0, n=8):
         """A round bar along a line of points."""
         from mathutils import Vector
-        pts, rings = [Vector(q) for q in points], []
+        pts, rings, side = [Vector(q) for q in points], [], None
         for i, q in enumerate(pts):
             way = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
-            side = way.cross(Vector((0, 0, 1)) if abs(way.z) < 0.9 else Vector((1, 0, 0))).normalized()
+            if side is None:
+                side = way.cross(Vector((0, 0, 1)) if abs(way.z) < 0.9 else Vector((1, 0, 0)))
+            side = (side - way * side.dot(way)).normalized()      # carried along, so the bar never twists
             up = way.cross(side)
             rings.append([tuple(q + r * (math.cos(a) * side + math.sin(a) * up))
                           for a in (2 * math.pi * k / n for k in range(n))])
@@ -107,6 +109,19 @@ def oval(x, y, z, rx, ry, n=32, square=2.0):
         ring.append((x + rx * math.copysign(abs(c) ** (2 / square), c),
                      y + ry * math.copysign(abs(s) ** (2 / square), s), z))
     return ring
+
+
+def bends(points, r, n=8):
+    """A line with square corners gets round ones with radius r."""
+    from mathutils import Vector
+    pts = [Vector(q) for q in points]
+    line = [tuple(pts[0])]
+    for a, c, b in zip(pts, pts[1:], pts[2:]):
+        come, go = (c - a).normalized(), (b - c).normalized()
+        for k in range(n + 1):
+            w = math.pi / 2 * k / n
+            line.append(tuple(c - come * r * (1 - math.sin(w)) + go * r * (1 - math.cos(w))))
+    return line + [tuple(pts[-1])]
 
 
 def on_wall(x, y, looks):

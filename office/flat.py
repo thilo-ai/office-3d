@@ -7,7 +7,7 @@ import math
 import bpy
 
 from office.mesh import P, Mesh, on_wall, oval
-from office.sizes import (BIG_GLASS_TOP, CEILING, COOLER_H, DOOR_H, FACADE, LOW_PANE, NARROW_PART,
+from office.sizes import (BIG_GLASS_TOP, CEILING, COOLER_H, COVER_HOLES, DOOR_H, FACADE, LOW_PANE, NARROW_PART, OUTLET,
                           OUTDOOR_UNIT, OUTER_WALL, PARAPET, PLANK, RADIATOR_H, RAILING, SILL,
                           SIZES, SKIRTING, SMALL_GLASS_TOP, TILE, TILES, WATER, WINDOW_TOP, fixtures, lamps,
                           layout, openings)
@@ -530,7 +530,7 @@ def coolers(m):
 
 
 def outdoor_unit(m):
-    """The unit on the north wall of the terrace, with the dark cover around it."""
+    """The unit on the north wall of the terrace, and the closed black cover that hides it."""
     x0, y0, x1, y1 = FIX["outdoor_unit"]
     z0, z1 = OUTDOOR_UNIT, OUTDOOR_UNIT + 58
     u = Mesh("outdoor unit", m["plastic"], m["dark"])
@@ -539,16 +539,26 @@ def outdoor_unit(m):
     n, my = 40, y0 + 36.3
     u.rings([[(cx + r * math.cos(2 * math.pi * k / n), y, z0 + 29 + r * math.sin(2 * math.pi * k / n))
               for k in range(n)] for y, r in ((my - 0.6, 24), (my, 24))], 1)
-    c = Mesh("cover", m["bronze"])
-    a, b = z0 - 4, z1 + 6
-    c.box(x0, y0, b - 1, x1, y1, b)
-    for x in (x0, x1 - 2):
-        c.box(x, y0, a, x + 2, y0 + 2, b).box(x, y1 - 2, a, x + 2, y1, b)
-    c.box(x0, y1 - 2, a, x1, y1, a + 3)
-    for z in range(int(a) + 7, int(b) - 2, 6):
-        c.box(x0 + 2, y1 - 1.6, z, x1 - 2, y1 - 1, z + 2.6)
-        for x in (x0, x1 - 0.6):
-            c.box(x, y0 + 2, z, x + 0.6, y1 - 2, z + 2.6)
+    c = Mesh("cover", m["cover"], m["hole"])
+    a, b, e = z0 - 4, z1 + 6, 0.5                             # closed on all sides, edges a little proud
+    c.box(x0 + e, y0 + e, a + e, x1 - e, y1 - e, b - e)
+    c.box(x0 - 0.5, y0, b - 1.5, x1 + 0.5, y1 + 0.5, b)
+    for x in (x0, x1 - 3):
+        c.box(x, y0, a, x + 3, y0 + 3, b - 1.5).box(x, y1 - 3, a, x + 3, y1, b - 1.5)
+        c.box(x, y0 + 3, a, x + 3, y1 - 3, a + 3)
+    c.box(x0 + 3, y1 - 3, a, x1 - 3, y1, a + 3)
+    h, out = COVER_HOLES, 0.08                                # the holes are black, so nothing shows through
+    faces = [(x1 - x0, lambda q, z: (x0 + q, y1 - e + out, z)),
+             (y1 - y0, lambda q, z: (x0 + e - out, y0 + q, z)), (y1 - y0, lambda q, z: (x1 - e + out, y0 + q, z))]
+    rows = int((b - a - 7) / h["rows"])
+    for wide, at in faces:
+        n = int((wide - 9) / h["across"])
+        for r in range(rows):
+            z = (a + 3 + b - 1.5) / 2 + (r - (rows - 1) / 2) * h["rows"]
+            for k in range(n):
+                q = wide / 2 + (k - (n - 1) / 2) * h["across"]
+                c.quad(at(q - h["bottom"] / 2, z - h["high"] / 2), at(q + h["bottom"] / 2, z - h["high"] / 2),
+                       at(q + h["top"] / 2, z + h["high"] / 2), at(q - h["top"] / 2, z + h["high"] / 2), 1)
     o = ((x0 + x1) / 2, y0, z0)
     return [u.object(o, smooth=35), c.object(o)]
 
@@ -575,9 +585,11 @@ def small_things(m):
     plate(L["ex"] + 330, 0, "S", 30, 16)
     plate(L["meet_x"] + 330, s, "N", 100, hole=False)
     plate(L["meet_x"] + 330, s, "N", 30, 16)
-    ring = lambda r, x: [(x, s - 14 + a, 238 + b) for a, b, _ in oval(0, 0, 0, r, r, 28)]
-    me.rings([ring(7, niche), ring(7, niche - 5), ring(6, niche - 5), ring(6, niche - 1)], 0, (False, False))
-    me.rings([ring(6, niche - 1), ring(6, niche - 0.9)], 1)
+    o, r0, r1 = OUTLET, OUTLET["inner"], OUTLET["outer"]
+    ring = lambda r, x: [(x, s - o["back"] + a, o["z"] + b) for a, b, _ in oval(0, 0, 0, r, r, 28)]
+    end = niche - o["proud"]
+    me.rings([ring(r1, niche), ring(r1, end), ring(r0, end), ring(r0, niche - 1)], 0, (False, False))
+    me.rings([ring(r0, niche - 1), ring(r0, niche - 0.9)], 1)
     for w in WATER:
         me.tube([(kx, L["kitchen"][0] + w, 55), (kx - 4, L["kitchen"][0] + w, 55)], 1.6, 2, 12)
     return [me.object(smooth=35)]

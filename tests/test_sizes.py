@@ -1,6 +1,6 @@
 """The plan must give back the measured sizes. Run: python3 -m unittest"""
 import unittest
-from office.sizes import SIZES, TAPE, layout
+from office.sizes import BLOCK, FILLER, FRIDGE, SIZES, TAPE, UNITS, UPPER, kitchen, layout
 
 L = layout()
 
@@ -46,6 +46,15 @@ class PlanGivesBackTheTape(unittest.TestCase):
         for key, size in SIZES.items():
             if size.source == TAPE:
                 self.assertIsNotNone(size.first, key)
+
+    def test_the_kitchen_fits(self):
+        self.assertEqual(FILLER + sum(wide for _, wide in UNITS), BLOCK)
+        self.assertEqual(UPPER[1] - UPPER[0], 96)
+        places = kitchen(L)
+        self.assertEqual(places["block"][3], L["kitchen"][1])               # against the vent block
+        self.assertEqual(places["block"][1] - L["kitchen"][0], 4)           # what stays open at the hallway end
+        self.assertLess(places["fridge"][2], L["vent_x"])
+        self.assertEqual(places["fridge"][2] - places["fridge"][0], FRIDGE["width"])
 
 
 if __name__ == "__main__":
