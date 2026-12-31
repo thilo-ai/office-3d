@@ -1,0 +1,13 @@
+__pycache__/
+*.blend
+*.blend1
+node_modules/
+dist/
+.worktrees/
+.thilo/
+# given material never goes into this public repository
+material/
+site-photos/
+furniture-photos/
+logo/
+art/
