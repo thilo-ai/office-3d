@@ -10,11 +10,11 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from office import show                                                        # noqa: E402
+from office import glass_wall, show                                                        # noqa: E402
 from office.mesh import P                                                      # noqa: E402
-from office.sizes import CEILING, SIZES, layout                                # noqa: E402
+from office.sizes import CEILING, GLASS_WALL, SIZES, layout                                # noqa: E402
 
-show.make()
+parts = show.make()
 bpy.context.view_layer.update()
 graph, scene, L = bpy.context.evaluated_depsgraph_get(), bpy.context.scene, layout()
 WAYS = {"W": (-1, 0, 0), "E": (1, 0, 0), "N": (0, 1, 0), "S": (0, -1, 0), "up": (0, 0, 1), "down": (0, 0, -1)}
@@ -124,7 +124,34 @@ compare("fridge, height", z1 - z0, 203)
 compare("fridge, short wall to its side", x0 - (L["short_x"] + 14), 2)
 compare("fridge, wall to its back", L["south"] - y1, 2)
 
-# the walk: how close does the camera come to anything
+# the glass wall: the opening, the frame inside the 14 of the short wall, and the door closed and open
+g = GLASS_WALL
+gx = L["short_x"] + g["thick"] / 2
+# measured beside the frame: where the frame touches a wall, the ray would step over the face of the wall
+across("glass wall, opening between the walls", L["short_x"] + 1.5, 400, 150, "N", "S", g["opening"])
+x0, x1, y0, y1, z0, z1 = extent("glass wall frame")
+compare("glass wall, frame width", y1 - y0, 330)
+compare("glass wall, frame height", z1 - z0, 261)
+compare("glass wall, its middle is the middle of the short wall", (x0 + x1) / 2, gx)
+bad += x0 < L["short_x"] or x1 > L["short_x"] + g["thick"]
+fixed = extent("glass wall bars")
+for name, k in (("closed", 0), ("open", 1)):
+    glass_wall.slide_door(parts["glass wall"]["door"], k)
+    bpy.context.view_layer.update()
+    a = extent("glass wall door", "black")
+    compare(f"glass wall, door {name}, width", a[3] - a[2], 100)
+    compare(f"glass wall, door {name}, free to the small office wall", a[2] - y0, 3.5 + 96.5 * k)
+    compare(f"glass wall, door {name}, free to the fixed glass", fixed[0] - a[1], 0.6)
+    grip = extent("glass wall door", "steel")
+    wrong = grip[1] >= fixed[0]
+    bad += wrong
+    print("WRONG" if wrong else "ok   ", f"glass wall, door {name}: the flat grip passes the fixed glass")
+
+# the walk goes through the empty flat, so the glass wall is taken out: how close does the camera come to anything
+for ob in [ob for ob in scene.objects if ob.name.startswith("glass wall")]:
+    bpy.data.objects.remove(ob)
+bpy.context.view_layer.update()
+graph = bpy.context.evaluated_depsgraph_get()
 cam, nearest = show.walk_camera(), (1e9, 0)
 t = 2.8
 while t <= cam.t[-1]:

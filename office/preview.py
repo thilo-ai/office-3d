@@ -10,13 +10,16 @@ import time
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from office import show                                                        # noqa: E402
+from office import glass_wall, show                                                        # noqa: E402
 
 VIEWS = {
     "above": show.HOME, "street": show.STREET_VIEW, "wing": show.WING_VIEW,
     "wet": show.orbit(1000, 304, 30, 4, 62, 11.5, 50),
     "kitchen": show.KITCHEN_CORNER, "kitchen above": show.KITCHEN_ABOVE, "kitchen front": show.KITCHEN_FRONT,
     "kitchen whole": show.KITCHEN_WHOLE,
+    "glass closed": show.GLASS_DESKS, "glass open": show.GLASS_DESKS,
+    "glass door closed": show.GLASS_DOOR, "glass door open": show.GLASS_DOOR,
+    "glass kitchen closed": show.GLASS_KITCHEN, "glass kitchen open": show.GLASS_KITCHEN, "glass above": show.GLASS_ABOVE,
     "cover": show.COVER_VIEW, "terrace": show.eye(-60, 560, -20, 6), "terrace view": show.eye(-120, 200, -90, 4),
 }
 
@@ -29,7 +32,7 @@ FLAT_VIEWS = {
 
 
 def main(folder, names):
-    show.make()
+    parts = show.make()
     scene = bpy.context.scene
     data = bpy.data.cameras.new("preview")
     cam = bpy.data.objects.new("preview", data)
@@ -44,6 +47,7 @@ def main(folder, names):
             view, data.ortho_scale = FLAT_VIEWS[name]
         else:
             view = walk.at(float(name.split(":")[1])) if name.startswith("walk:") else VIEWS[name]
+        glass_wall.slide_door(parts["glass wall"]["door"], 1 if name.endswith(" open") else 0)
         x, y, z, turn, down, data.lens = view
         cam.location = (x, y, z)
         cam.rotation_euler = show.direction(turn, down).to_track_quat("-Z", "Y").to_euler()

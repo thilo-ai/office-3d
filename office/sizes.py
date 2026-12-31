@@ -339,3 +339,32 @@ def kitchen(p):
 
 # The cover of the outdoor unit: closed, with rows of small holes as in photo 04.
 COVER_HOLES = dict(across=3.0, rows=5.2, high=3.6, top=2.2, bottom=0.8)       # estimate
+
+
+# ---- the glass wall between the kitchen and the desks ------------------------------------
+# Not ordered yet: drawn as if it were agreed, until the offer is there.
+GLASS_WALL = dict(
+    opening=330, height=261, thick=14,                   # told; 330 is also what the plan gives
+    door=100,                                            # told, width of the sliding leaf
+    bar=3.5,                                             # from the maker: how wide the black frame is
+    # ours, until the offer is there:
+    depth=8, gap=0.6,                                    # the whole frame; between the leaf and the fixed glass
+    panes=2,                                             # fixed panes beside the door
+    under=0.8, over=0.5,                                 # free below and above the leaf
+    handle=(85, 125))                                    # lower and upper end of the handle
+
+
+def glass_wall(p):
+    """Where the glass wall stands on the plan. The door is at the end by the small office.
+
+    The leaf hangs on the side of the desks and opens to the south, along the fixed glass.
+    """
+    g, bar = GLASS_WALL, GLASS_WALL["bar"]
+    y0, y1 = p["y_big"], p["south"] - SIZES["short_wall_d"].now
+    x0, x1 = p["short_x"], p["short_x"] + SIZES["short_wall_t"].now
+    mid = (x0 + x1) / 2
+    leaf = (y0 + bar, y0 + bar + g["door"])
+    post = leaf[1] - bar                                 # the post at the door stands behind the edge of the leaf
+    return dict(opening=(x0, y0, x1, y1), frame=(mid - g["depth"] / 2, mid + g["depth"] / 2),
+                leaf_x=(mid - g["gap"] / 2 - bar, mid - g["gap"] / 2), fixed_x=(mid + g["gap"] / 2, mid + g["gap"] / 2 + bar),
+                leaf=leaf, post=post, travel=post - leaf[0])
