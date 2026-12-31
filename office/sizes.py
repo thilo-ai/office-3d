@@ -352,7 +352,7 @@ GLASS_WALL = dict(
     # ours, until the offer is there:
     depth=8, gap=0.6,                                    # the whole frame; between the leaf and the fixed glass
     panes=2,                                             # fixed panes beside the door
-    under=0.8, over=0.5,                                 # free below and above the leaf
+    under=1.4, over=0.5,                                 # free below the leaf, 0.8 of it above the carpet; free above it
     handle=(85, 125))                                    # lower and upper end of the handle
 
 
@@ -444,6 +444,17 @@ def server_room(p):
     return dict(rack=(x1 - r["width"], y0, x1, y0 + r["depth"]), middle=x1 - r["width"] / 2,
                 unit=(ux, uy, ux + c["width"], uy + c["depth"]), unit_middle=ux + c["width"] / 2,
                 sign=(p["x_wc"] + p["x_wc_e"]) / 2)
+
+
+# Told: a grille low in the door, so that new air comes in for the air that goes out through the vent.
+GRILLE = dict(width=60, high=30, low=12, proud=0.8, rim=2, slats=11)       # ours, all of it
+
+
+# ---- the carpet -----------------------------------------------------------------------------------
+# Told: light grey melange, short and dense, over the oak, wall to wall in the three offices and the meeting room.
+CARPET = dict(high=0.6,                                              # assumed, with its back
+              strip=3,                                               # ours, the metal strip where it meets another floor
+              door=0.4)                                              # ours, free between it and the leaf of a room door
 
 
 # ---- the furniture ------------------------------------------------------------------------

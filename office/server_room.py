@@ -8,7 +8,7 @@ import bpy
 
 from office.flat import CELLS, L, Sheet
 from office.mesh import TAG, Mesh, P, bends, on_wall, oval, spline
-from office.sizes import COOLING_UNIT, HOSES, SERVER_FLOOR, SERVER_RACK, SERVER_UNITS, VENT, server_room
+from office.sizes import COOLING_UNIT, GRILLE, HOSES, SERVER_FLOOR, SERVER_RACK, SERVER_UNITS, VENT, server_room
 
 PLACE = server_room(L)
 R, U = SERVER_RACK, SERVER_RACK["unit"]
@@ -189,6 +189,30 @@ def cooling_unit(m):
     me.place = None
     me.tube([(cx, y0 + 1, HOSES["from_unit"]), (cx, y0 - 3, HOSES["from_unit"])], HOSES["unit"] + 0.5, 0, 32)
     return [me.object((cx, cy, 0), smooth=40)]
+
+
+# ---- the way of the new air --------------------------------------------------------------------
+def grille(m, door):
+    """A grille on both sides of the door, low, for the air that comes in. It hangs on the leaf: first the side of the hallway."""
+    g = GRILLE
+    wood = [door.data.vertices[i].co * 100 for f in door.data.polygons if f.material_index == 0 for i in f.vertices]
+    ys = [v.y for v in wood]
+    mid = (min(v.x for v in wood) + max(v.x for v in wood)) / 2
+    low, w, h, rim = g["low"], g["width"] / 2, g["high"], g["rim"]
+    made = []
+    for name, y, out in (("hallway", -max(ys), -1), ("room", -min(ys), 1)):        # plan y looks the other way than Blender y
+        me = Mesh("door grille " + name, m["plastic"], m["hole"])
+        me.place = lambda u, d, z, y=y, out=out: (mid + u, y + out * d, low + z)
+        me.box(-w + rim, 0.02, rim, w - rim, 0.1, h - rim, 1)
+        for box in ((-w, 0, w, rim), (-w, h - rim, w, h), (-w, rim, -w + rim, h - rim), (w - rim, rim, w, h - rim)):
+            me.box(box[0], 0, box[1], box[2], g["proud"], box[3])
+        step = (h - 2 * rim) / g["slats"]
+        for k in range(g["slats"]):
+            me.box(-w + rim, 0.1, rim + (k + 0.2) * step, w - rim, g["proud"] - 0.15, rim + (k + 0.65) * step)
+        ob = me.object((mid, y, low))
+        ob.parent = door
+        made.append(ob)
+    return made
 
 
 # ---- the way of the warm air ------------------------------------------------------------------

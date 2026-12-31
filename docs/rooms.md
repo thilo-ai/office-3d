@@ -16,7 +16,20 @@ The office chairs are pushed 20 under the desk, as when somebody works there. Th
 | Server room, instead of the WC | rack of 18 units (60 × 60, 95 high) where the toilet was, with a UPS, a NAS, four small computers and a switch; cooling unit beside it; both blow their warm air into the vent, whose place is **assumed** |
 | Plants | tall: beside the fridge, office for three; low: small office, meeting room |
 
+The door of the server room has a grille of 60 × 30, low in the leaf, for the air that comes in.
+
 The twelfth office chair is a spare and is not drawn.
+
+## Floors
+
+| Floor | Where |
+|---|---|
+| Light grey melange carpet over the oak, 0.6 thick (assumed) | big office up to the glass wall, small office, office for three, meeting room with its way in |
+| Oak, as found | hallway, and the part of the kitchen without tiles |
+| Tiles, as found | kitchen wall and niche, bathrooms, storage, terrace |
+| Anti-static floor over the tiles | server room |
+
+The furniture on the carpet stands 0.6 higher than on the oak. What hangs on the walls keeps its height above the oak.
 
 ## Pictures on the walls
 

@@ -194,6 +194,20 @@ def cloth(a, b, size=900.0, spots=70.0, much=0.35, sheen=0.25):
     return build
 
 
+def melange(n):
+    """Short, dense carpet: loops of light, middle and darker grey yarn, mixed without a pattern."""
+    w = n.where()
+    loop = n.add("ShaderNodeTexVoronoi", {"Vector": w, "Scale": 230.0}, "Color")       # one loop is about 4 mm
+    yarn = n.xyz(loop)[0]
+    flecks = n.step(n.noise(w, 85.0, 4, 0.7), 0.32, 0.68)           # these are still seen from across the room
+    c = n.mix(flecks, (0.430, 0.432, 0.436), (0.690, 0.690, 0.684))
+    c = n.mix(n.m("MULTIPLY", n.step(yarn, 0.80, 0.86), 0.45), c, (0.250, 0.252, 0.258))
+    c = n.mix(n.m("MULTIPLY", n.step(yarn, 0.20, 0.14), 0.45), c, (0.820, 0.818, 0.808))
+    c = n.mix(n.m("MULTIPLY", n.step(n.noise(w, 1.6, 3), 0.35, 0.65), 0.06), c, (0.25, 0.25, 0.255))
+    loops = n.m("ADD", n.noise(w, 260.0, 2, 0.6), n.m("MULTIPLY", yarn, 0.3))
+    return {"Base Color": c, "Normal": bump(n, loops, 0.45, 0.0015), "Sheen Weight": 0.15, "Sheen Roughness": 0.6}
+
+
 def worn(n):
     """Vintage fabric: soft, with lighter worn places."""
     w = here(n)
@@ -389,6 +403,7 @@ def make():
         pot_light=dict(rough=0.7, build=speckle((0.60, 0.575, 0.535), (0.68, 0.655, 0.615), 45)),
         pot_dark=dict(rough=0.6, build=speckle((0.060, 0.062, 0.066), (0.085, 0.087, 0.092), 60)),
         led=dict(colour=(1.0, 0.98, 0.94), glow=9.0),
+        carpet=dict(rough=1.0, spec=0.1, build=melange),
         # server room
         antistatic=dict(rough=0.5, build=tiles((0.235, 0.265, 0.29), (0.285, 0.315, 0.34), joint=(0.15, 0.17, 0.19))),
         hose=dict(colour=(0.72, 0.72, 0.71), rough=0.5),

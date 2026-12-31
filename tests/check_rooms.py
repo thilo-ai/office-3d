@@ -12,9 +12,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from office import rooms, server_room, show                                                          # noqa: E402
+from office import carpet, flat, rooms, server_room, show                                                          # noqa: E402
 from office.mesh import P                                                                # noqa: E402
-from office.sizes import AHEAD, BACKWARDS, COUNT, PICTURE_FRAME, PICTURES, SPARE         # noqa: E402
+from office.sizes import AHEAD, BACKWARDS, CARPET, COUNT, PICTURE_FRAME, PICTURES, SPARE         # noqa: E402
 
 parts = show.make(filled=True)
 pieces, doors, L = parts["rooms"], show.all_doors(parts), show.L
@@ -84,6 +84,31 @@ touching = [(label(q), name) for q, a in zip(pieces, trees) for name, b in fixed
 say(not touching, "no piece goes into a wall, a radiator, the kitchen or anything else that is fixed", touching or "")
 say(not any(fixed["slats"].overlap(fixed[name]) for name in ("skirting", "sockets", "frames", "air conditioners")),
     "the slats go through nothing that is fixed")
+
+# ---- the carpet and the grille
+sheets = parts["carpet"]["sheets"]
+say(set(sheets) == {"big office", "small office", "office for three", "meeting room"}, "the carpet lies in the three offices and the meeting room")
+for room, sheet in sheets.items():
+    q = [v.co * 100 for v in sheet.object.data.vertices]
+    area = sum(f.area for f in sheet.object.data.polygons)
+    say(all(abs(v.z - CARPET["high"]) < 0.01 for v in q), f"carpet {room}: {area:.1f} m2, from {min(v.x for v in q):.0f} to {max(v.x for v in q):.0f}",
+        f"and from {min(-v.y for v in q):.0f} to {max(-v.y for v in q):.0f} on the plan")
+for x, y, there in ((700, 250, False), (620, 300, False), (770, 400, False), (560, 100, False), (950, 100, False), (950, 500, False), (850, 230, False),
+                    (200, 260, True), (480, 400, True), (367, 214, True), (1070, 350, True), (1300, 100, True), (1300, 500, True)):
+    say(bool(carpet.under(x, y)) == there, f"{'carpet' if there else 'no carpet'} at {x}, {y}")
+for q in pieces:
+    if q.place.piece not in rooms.ON_WALL + ("printer",):
+        low = min((ob.matrix_world @ v.co).z * 100 for part in q.parts for ob in rooms.family(part) if ob.type == "MESH" for v in ob.data.vertices)
+        if abs(low - carpet.under(q.place.x, q.place.y)) > 0.35:
+            say(False, label(q), f"does not stand on its floor: {low:.2f}")
+for (ob, _, _), name in zip(parts["doors"], DOOR_NAMES):
+    if name[5:] in flat.ON_CARPET:
+        low = min(v.co.z for v in ob.data.vertices) * 100
+        say(low > CARPET["high"] + 0.2, f"{name} passes over the carpet: {low - CARPET['high']:.1f} free")
+for ob in parts["grille"]:
+    q = [ob.matrix_world @ v.co * 100 for v in ob.data.vertices]
+    say(min(v.z for v in q) > 5 and max(v.z for v in q) < 60, f"{ob.name}: from {min(v.z for v in q):.0f} to {max(v.z for v in q):.0f} high,",
+        f"x from {min(v.x for v in q):.1f} to {max(v.x for v in q):.1f}, y from {min(-v.y for v in q):.0f} to {max(-v.y for v in q):.0f}")
 
 # ---- the pictures
 hung = {name: tree(group) for name, group in parts["pictures"].items()}

@@ -3,7 +3,7 @@ import io
 import unittest
 
 from office import svg
-from office.sizes import (BETWEEN_DESKS, BLOCK, BOARD_AT, CEILING, COUNT, DESK, FILLER, FRIDGE, GLASS_WALL, MONITOR, PICTURES, RISER, SIGN_TOP, SIGNS, SERVER_RACK, SERVER_UNITS, SIZES, SLATS, SPARE, TAPE, TV, UNITS,
+from office.sizes import (BETWEEN_DESKS, BLOCK, BOARD_AT, CARPET, CEILING, COUNT, DESK, FILLER, FRIDGE, GLASS_WALL, GRILLE, MONITOR, PICTURES, RISER, SIGN_TOP, SIGNS, SERVER_RACK, SERVER_UNITS, SIZES, SLATS, SPARE, TAPE, TV, UNITS,
                           UPPER, WHITEBOARD, fixtures, glass_wall, kitchen, layout, openings, pictures, rooms, server_room)
 
 L = layout()
@@ -135,6 +135,12 @@ class PlanGivesBackTheTape(unittest.TestCase):
             self.assertGreater(y0, 34)
             self.assertLess(y1, door["clear"][0] - 6.5)                                            # the handle of the open door
         self.assertLess(place["unit"][2], place["rack"][0])
+
+    def test_the_grille_and_the_carpet_fit(self):
+        door = next(d for d in openings(L) if d["name"] == "WC")
+        self.assertLess(GRILLE["width"] + 10, door["clear"][1] - door["clear"][0])
+        self.assertLess(GRILLE["low"] + GRILLE["high"], 97)                                        # under the handle
+        self.assertGreater(GLASS_WALL["under"], CARPET["high"] + 0.1)                              # its door passes the metal strip
 
 
 class DrawingsAreReadRight(unittest.TestCase):

@@ -7,7 +7,7 @@ import math
 import bpy
 
 from office.mesh import P, Mesh, on_wall, oval
-from office.sizes import (BIG_GLASS_TOP, CEILING, COOLER_H, COVER_HOLES, DOOR_H, FACADE, LOW_PANE, NARROW_PART, OUTLET,
+from office.sizes import (BIG_GLASS_TOP, CARPET, CEILING, COOLER_H, COVER_HOLES, DOOR_H, FACADE, LOW_PANE, NARROW_PART, OUTLET,
                           OUTDOOR_UNIT, OUTER_WALL, PARAPET, PLANK, RADIATOR_H, RAILING, SILL,
                           SIZES, SKIRTING, SLATS, SMALL_GLASS_TOP, TERRACE_DOOR, TILE, TILES, WATER, WINDOW_TOP, fixtures, lamps,
                           layout, openings)
@@ -98,12 +98,12 @@ def door_frames(m):
     return made
 
 
-def leaf(m, name, width, side):
-    """A door leaf along +x of its own space. side: where it swings to, +1 is left."""
+def leaf(m, name, width, side, under=0.6):
+    """A door leaf along +x of its own space. side: where it swings to, +1 is left. under: free below it."""
     me = Mesh("leaf " + name, m["paint"], m["steel"])
     gap, thick = 0.3, 4
     y0, y1 = (0, thick) if side > 0 else (-thick, 0)      # plan y looks the other way than Blender y
-    me.box(gap, y0, 0.6, width - gap, y1, DOOR_H - gap)
+    me.box(gap, y0, under, width - gap, y1, DOOR_H - gap)
     for face, out in ((y0, -1), (y1, 1)):
         x = width - 7
         v = sorted((face, face + out * 1))
@@ -113,8 +113,11 @@ def leaf(m, name, width, side):
     return me
 
 
-def doors(m):
-    """Gives back the leaves with the angle when closed and when open."""
+ON_CARPET = ("small office", "office for three", "meeting room", "bathroom 2")        # doors over the carpet or its strip
+
+
+def doors(m, carpet=False):
+    """Gives back the leaves with the angle when closed and when open. With the carpet some of them are shorter."""
     made = []
     for d in DOORS:
         c0, c1 = d["clear"]
@@ -127,7 +130,8 @@ def doors(m):
                 at, shut, swung = (d["face"], hinge), (0, end - hinge), (d["to"], 0)
             closed = math.atan2(-shut[1], shut[0])
             turn = (math.atan2(-swung[1], swung[0]) - closed + math.pi) % (2 * math.pi) - math.pi
-            ob = leaf(m, d["name"], abs(end - hinge), 1 if turn > 0 else -1).object()
+            low = CARPET["high"] + CARPET["door"] if carpet and d["name"] in ON_CARPET else 0.6
+            ob = leaf(m, d["name"], abs(end - hinge), 1 if turn > 0 else -1, low).object()
             ob.location = P(*at)
             ob.rotation_euler.z = closed
             ob["wide open"] = closed + turn
