@@ -1,0 +1,205 @@
+"""All sizes of the flat, in centimetres. Everything else is made from this file.
+
+Every size knows its value now, where that value comes from, and what the first
+plan (the design drawing) said. A size measured with a tape always wins.
+"""
+
+from collections import namedtuple
+
+TAPE = "measured"            # measured with a tape
+PLAN = "design, printed"     # printed on the design drawing, not measured
+DRAWN = "design, drawn"      # read from the lines of the design drawing, not measured
+CALC = "calculated"          # follows from measured sizes, not measured itself
+
+Size = namedtuple("Size", "room label now source first first_source")
+
+SIZES = {
+    # Small office
+    "small_w": Size("Small office", "Length", 478, TAPE, 480, PLAN),
+    "small_d": Size("Small office", "Depth", 208, TAPE, 215, PLAN),
+    "small_pier_n": Size("Small office", "Terrace wall, north of the door", 50, TAPE, 50, DRAWN),
+    "small_glass": Size("Small office", "Terrace door", 153, TAPE, 155, DRAWN),
+    "small_pier_s": Size("Small office", "Terrace wall, south of the door", 5, TAPE, 10, DRAWN),
+    "small_to_door": Size("Small office", "Terrace wall to the room door", 317, TAPE, 337, PLAN),
+    "small_door": Size("Small office", "Room door with its frame", 102, TAPE, 90, DRAWN),
+    "small_after_door": Size("Small office", "Room door to the east wall", 59, TAPE, 65, DRAWN),
+    # Big office with the kitchen
+    "big_w": Size("Big office", "Length", 811, PLAN, 811, PLAN),
+    "big_d": Size("Big office", "Depth", 388, TAPE, 398, PLAN),
+    "big_pier_n": Size("Big office", "Terrace wall, north of the door", 58, TAPE, 58, DRAWN),
+    "big_glass": Size("Big office", "Sliding terrace door", 275, TAPE, 280, DRAWN),
+    "big_pier_s": Size("Big office", "Terrace wall, south of the door", 55, TAPE, 60, DRAWN),
+    "big_after_door": Size("Big office", "Small office door to the end of the wall", 205, TAPE, 209, DRAWN),
+    "big_to_hall": Size("Big office", "Opening to the hallway", 124, DRAWN, 124, DRAWN),
+    "hall_stub": Size("Big office", "Wall end beside the hallway", 63, DRAWN, 63, DRAWN),
+    "to_short_wall": Size("Big office", "Terrace wall to the short wall", 482, TAPE, 484, PLAN),
+    "short_wall_t": Size("Big office", "Short wall, thickness", 14, TAPE, 12, DRAWN),
+    "short_wall_d": Size("Big office", "Short wall, length", 58, TAPE, 63, DRAWN),
+    "niche_w": Size("Big office", "Niche, short wall to vent block", 246, CALC, 244, DRAWN),
+    "vent_w": Size("Big office", "Vent block, width", 69, TAPE, 67, DRAWN),
+    "vent_d": Size("Big office", "Vent block, depth", 35, TAPE, 34, DRAWN),
+    "kitchen_free": Size("Big office", "Kitchen wall, free length", 280, TAPE, 282, DRAWN),
+    "kitchen_n": Size("Big office", "Kitchen wall, north of the free length", 73, CALC, 82, DRAWN),
+    # Office for three
+    "three_w": Size("Office for three", "Length", 445, TAPE, 450, PLAN),
+    "three_d": Size("Office for three", "Depth", 285, TAPE, 297, PLAN),
+    "three_pier_n": Size("Office for three", "Window wall, north of the window", 43, TAPE, 45, DRAWN),
+    "three_glass": Size("Office for three", "Window", 183, TAPE, 183, DRAWN),
+    "three_pier_s": Size("Office for three", "Window wall, south of the window", 60, TAPE, 69, DRAWN),
+    "three_to_door": Size("Office for three", "North wall to the door", 183, TAPE, 197, DRAWN),
+    "three_door": Size("Office for three", "Door with its frame", 103, TAPE, 90, DRAWN),
+    # Meeting room
+    "meet_w": Size("Meeting room", "Length", 443, TAPE, 450, PLAN),
+    "meet_d": Size("Meeting room", "Depth", 308, TAPE, 316, PLAN),
+    "meet_pier_n": Size("Meeting room", "Window wall, north of the window", 56, TAPE, 44, DRAWN),
+    "meet_glass": Size("Meeting room", "Window", 182, TAPE, 182, DRAWN),
+    "meet_pier_s": Size("Meeting room", "Window wall, south of the window", 69, TAPE, 90, DRAWN),
+    "passage": Size("Meeting room", "Passage beside the TV wall", 108, TAPE, 110, DRAWN),
+    "tv_wall": Size("Meeting room", "TV wall", 198, TAPE, 206, DRAWN),
+    # Rooms that were not measured
+    "bath1_w": Size("Bathroom 1", "Length", 285, PLAN, 285, PLAN),
+    "bath1_d": Size("Bathroom 1", "Depth", 165, PLAN, 175, DRAWN),
+    "bath2_w": Size("Bathroom 2", "Length", 285, PLAN, 285, PLAN),
+    "bath2_d": Size("Bathroom 2", "Depth", 186, CALC, 194, DRAWN),
+    "hall_d": Size("Hallway", "Narrow part, width", 110, PLAN, 110, PLAN),
+    "wc_w": Size("WC", "Width", 120, PLAN, 120, PLAN),
+    "wc_d": Size("WC", "Depth", 174, CALC, 181, DRAWN),
+    "storage_w": Size("Storage", "Width", 130, DRAWN, 130, DRAWN),
+    "storage_d": Size("Storage", "Depth", 71, DRAWN, 71, DRAWN),
+    "terrace_l": Size("Terrace", "Length", 590, PLAN, 590, PLAN),
+    "terrace_d": Size("Terrace", "Depth", 140, DRAWN, 140, DRAWN),
+    "entrance": Size("Hallway", "Entrance door", 100, DRAWN, 100, DRAWN),
+    # Walls. The measured plan calls every wall thickness approximate, so the
+    # walls take up what is left between two measured rooms.
+    "wall": Size("Walls", "Inner walls, usual thickness", 12, DRAWN, 12, DRAWN),
+    "wall_three_meet": Size("Walls", "Between office for three and meeting room", 15, CALC, 12, DRAWN),
+    "wall_bath1_hall": Size("Walls", "Between bathroom 1 and hallway", 10, CALC, 12, DRAWN),
+    "wall_wc_e": Size("Walls", "East wall of the WC", 14, CALC, 12, DRAWN),
+    "wall_tv": Size("Walls", "Between bathroom 2 and meeting room", 14, CALC, 12, DRAWN),
+    "wall_stub": Size("Walls", "Wall end beside the hallway, thickness", 8, CALC, 12, DRAWN),
+}
+
+CEILING = 261                       # both plans
+DOOR_CLEAR = 82                     # measured in the small office
+OUTER_WALL, FACADE = 30, 20         # drawn
+DIAGONAL_SMALL_OFFICE = 514         # measured; 478 x 208 would give 521
+
+# Heights on the measured plan. The first plan has none; the third column is
+# what was estimated from the photos before.
+HEIGHTS = [
+    ("Window sill, office for three", "61", "57"),
+    ("Window sill, meeting room", "61", "none"),
+    ("Window height, office for three and meeting room", "186, so the top is at 247", "top at 244"),
+    ("Double terrace door, small office", "about 245", "244"),
+    ("Sliding terrace door, big office", "about 240", "244"),
+    ("Radiator, meeting room", "55", "none"),
+    ("Water connections, kitchen wall", "55", "none"),
+]
+
+WATER = (155, 169.5, 181)           # measured, from the north end of the kitchen wall
+TILES = 80                          # about; tiled strip in front of the kitchen wall
+
+AREAS = [                           # m2: room, first plan, measured plan
+    ("Small office", "10.3", "9.9"),
+    ("Big office with the kitchen", "not given", "31.2"),
+    ("Office for three", "13.4", "12.7"),
+    ("Meeting room", "14.2", "13.6"),
+]
+
+
+def layout(which="now"):
+    """Walls, openings and rooms as rectangles (x0, y0, x1, y1).
+
+    x runs east from the inside of the terrace wall, y runs south from the
+    inside of the north wall. which="first" gives the design drawing.
+    """
+    s = {k: getattr(size, which) for k, size in SIZES.items()}
+    t, out, fac = s["wall"], OUTER_WALL, FACADE
+
+    # West part: small office, WC, big office
+    y_small = s["small_d"]
+    y_big = y_small + t
+    south = y_big + s["big_d"]
+    x_wc = s["small_w"] + t
+    x_wc_e = x_wc + s["wc_w"]
+    x_wc_out = x_wc_e + s["wall_wc_e"]
+    door_x0 = s["small_to_door"] if which == "now" else 325   # printed 337, drawn 325
+    door_x1 = door_x0 + s["small_door"]
+    kx = s["big_w"]
+    kitchen_s = south - s["vent_d"]
+    kitchen_n = kitchen_s - s["kitchen_free"]
+    vent_x = kx - s["vent_w"]
+    short_x = s["to_short_wall"] if which == "now" else 488   # printed 484, drawn 488
+    stub_x = kx - s["hall_stub"]
+
+    # Middle: bathrooms, hallway, storage
+    mx = kx + t
+    mx_e = mx + s["bath1_w"]
+    ex = mx_e + t
+    hall_s = s["three_d"]
+    hall_n = hall_s - s["hall_d"]
+    bath1_s = hall_n - s["wall_bath1_hall"]
+    meet_n = hall_s + s["wall_three_meet"]
+    bath2_n = south - s["bath2_d"]
+    bath2_wall = bath2_n - t
+    st_e = mx + s["storage_w"]
+    st_s = meet_n + s["storage_d"]
+    nib = st_e + t + 10
+
+    # East: office for three, meeting room
+    e3 = ex + s["three_w"]
+    meet_x = mx_e + s["wall_tv"]
+    tw0 = s["three_pier_n"]
+    tw1 = tw0 + s["three_glass"]
+    mw0 = meet_n + s["meet_pier_n"]
+    mw1 = mw0 + s["meet_glass"]
+    sg0 = s["small_pier_n"]
+    sg1 = sg0 + s["small_glass"]
+    bg0 = y_big + s["big_pier_n"]
+    bg1 = bg0 + s["big_glass"]
+    entry0, entry1 = 640, 640 + s["entrance"]
+    b1d0, b1d1 = 913, 1003            # doors of the bathrooms and the meeting room: drawn
+    md0, md1 = nib, nib + 90
+    b2d0, b2d1 = nib, nib + 80
+    wcd1 = y_small - 10
+    wcd0 = wcd1 - 80
+    td0 = s["three_to_door"]
+    td1 = min(td0 + s["three_door"], hall_s)   # the tape sizes add up to 1 too many
+
+    walls = [
+        (-170, -out, entry0, 0), (entry1, -out, e3 + fac, 0),            # north
+        (-170, south, e3 + fac, south + out),                           # south
+        (-fac, 0, 0, sg0), (-fac, sg1, 0, bg0), (-fac, bg1, 0, south),  # terrace wall
+        (e3, 0, e3 + fac, tw0), (e3, tw1, e3 + fac, mw0), (e3, mw1, e3 + fac, south),
+        (-170, south - 72, -150, south), (-160, 330, -125, 372),        # terrace corner, pillar
+        (0, y_small, door_x0, y_big), (door_x1, y_small, x_wc_out, y_big),
+        (s["small_w"], 0, x_wc, y_small),
+        (x_wc, 27, x_wc_e, 34),
+        (x_wc_e, 0, x_wc_out, wcd0), (x_wc_e, wcd1, x_wc_out, y_small),
+        (short_x, south - s["short_wall_d"], short_x + s["short_wall_t"], south),
+        (vent_x, kitchen_s, kx, south),
+        (stub_x, hall_s, mx, hall_s + s["wall_stub"]),
+        (kx, hall_s + s["wall_stub"], mx, south),
+        (kx, 0, mx, bath1_s),
+        (stub_x, bath1_s, b1d0, hall_n), (b1d1, bath1_s, ex, hall_n),
+        (mx, 27, mx + 72, 39), (mx + 60, 0, mx + 72, 27),
+        (mx_e, 0, ex, bath1_s), (mx_e, hall_n, ex, td0), (mx_e, td1, ex, hall_s),
+        (st_e, hall_s, nib, meet_n), (md1, hall_s, e3, meet_n),
+        (st_e, meet_n, st_e + t, bath2_wall),
+        (mx, st_s, st_e, st_s + t),
+        (mx, bath2_wall, b2d0, bath2_n), (b2d1, bath2_wall, meet_x, bath2_n),
+        (mx_e, bath2_n, meet_x, south),
+    ]
+    glass = [(-fac, sg0, 0, sg1), (-fac, bg0, 0, bg1),
+             (e3, tw0, e3 + fac, tw1), (e3, mw0, e3 + fac, mw1)]
+    walls = [w for w in walls if w[2] > w[0] and w[3] > w[1]]
+    return dict(
+        walls=walls, glass=glass, south=south, y_small=y_small, y_big=y_big,
+        x_wc=x_wc, x_wc_e=x_wc_e, x_wc_out=x_wc_out, wcd0=wcd0, wcd1=wcd1,
+        door=(door_x0, door_x1), entry=(entry0, entry1), kx=kx, vent_x=vent_x,
+        kitchen=(kitchen_n, kitchen_s), short_x=short_x, stub_x=stub_x, mx=mx, mx_e=mx_e,
+        ex=ex, e3=e3, meet_x=meet_x, meet_n=meet_n, hall=(hall_n, hall_s), bath1_s=bath1_s,
+        bath2_n=bath2_n, bath2_wall=bath2_wall, storage=(mx, meet_n, st_e, st_s),
+        b1d=(b1d0, b1d1), md=(md0, md1), b2d=(b2d0, b2d1), td=(td0, td1),
+        tw=(tw0, tw1), mw=(mw0, mw1), sg=(sg0, sg1), bg=(bg0, bg1),
+    )

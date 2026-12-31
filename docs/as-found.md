@@ -2,22 +2,22 @@
 
 Notes from the first plan and twelve photos of the empty rooms. The photos are not in this repository.
 
-All sizes are in centimetres. **Plan** means printed on the design drawing, **drawn** means read from its lines, **estimate** means judged from a photo. Nothing has been measured in the flat yet. A size measured with a tape beats all of these.
+All sizes are in centimetres. **Plan** means printed on the design drawing, **drawn** means read from its lines, **estimate** means judged from a photo. The flat has been measured since. **For sizes, use [The tape measure against the drawing](measured-against-drawing.md) and `office/sizes.py`**; the sizes below are the ones from before the measuring.
 
 Directions: the terrace is at the *west* end, the entrance is in the *north* wall, the kitchen niche is in the *south* wall. These are only names for the sides of the plan.
 
 ## Decisions
 
-- Depths that do not match on the plan: use the drawn ones. Bathroom 1 is 175 (printed 165), bathroom 2 is 194 (printed 174), the terrace is 140 (printed 152).
+- Depths that do not match on the plan: the terrace is 140, as drawn (printed 152). For the bathrooms we chose the drawn 175 and 194, but they do not fit the measured sizes. Bathroom 2 is now 186. Bathroom 1 is now drawn 165, **to be confirmed**.
 - Where the plan and the photos disagree, the photos count **only** for the storage, the hallway cabinets and the terrace. In the WC and both bathrooms the plan counts. The table below says what to build.
-- Heights of doors, windows and sills come later, from our own measurements. Until then every height except the ceiling is an estimate.
+- Heights of windows, sills and terrace doors are on the measured plan. Heights of the room doors are still estimates.
 - The outdoor unit stays on the terrace wall, lower edge 150 above the floor. The dark cover goes around it.
 - View from the terrace: office blocks far away. No car park and no shops, although the photos show them.
 - View from the office for three and the meeting room: the other wing of the same complex, about 2700 away.
 - The kitchen block goes on the east wall, against the shaft with the vent pipe. The fridge-freezer goes into the niche in the south wall, next to the wall stub. See [What we bought](what-we-bought.md).
 - No names of shops, companies or products from the photos.
 
-## Sizes
+## Sizes before the measuring
 
 Ceiling 261 in every room (plan). No walls are removed.
 
@@ -83,7 +83,7 @@ This is what the photos show. In the bathrooms, take the look from here and the 
 | Terrace | Cover drawn as a box, edge drawn as a line | Unit hangs on the wall; the edge is a parapet with a railing | **Photo:** unit on the wall with the cover around it, parapet with railing |
 | Bathroom 2 | Shower glass starts at the north wall, way in beside the toilet | Glass starts at the south wall beside the toilet, way in on the door side | **Plan:** glass from the north wall, 114 long (drawn) |
 | Bathroom 1 | Towel radiator between the door and the bathtub | Towel radiator above the end of the bathtub | **Plan:** between the door and the bathtub |
-| Bathroom 1 | Gap of 12 between bathtub and south wall | No gap | **Plan:** keep the gap |
+| Bathroom 1 | Gap of 12 between bathtub and south wall | No gap | **Plan:** keep the gap. With bathroom 1 at 165 there is no room for it, and the photo is right |
 | Kitchen | "Kitchen wall" written on the east wall | Niche with sockets and vent is in the south wall | The niche is the same in both. The kitchen block goes on the east wall, the fridge-freezer into the niche |
 
 The photos support two drawn depths. The TV wall is about 204 wide in photo 07, which fits bathroom 2 at 194 and not at 174. The terrace is about 140 deep in photo 12.
@@ -94,5 +94,6 @@ The storage is printed as 1.1 m² but drawn as 0.9 m².
 
 ## Open
 
-- Heights of doors, windows and sills, and the height of the outdoor unit's cover.
+- Heights of the room doors, and the height of the outdoor unit's cover.
+- Depth of bathroom 1, and the other marks on the [floor plan](measured-against-drawing.md).
 - Look of the WC and of the basins in both bathrooms.
