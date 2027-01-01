@@ -8,10 +8,11 @@ from collections import namedtuple
 import bpy
 from mathutils import Vector
 
-from office import chairs, desks, kitchen, looks, meeting, plants, show
+from office import chairs, desks, flat, glass_wall, kitchen, looks, meeting, plants, server_room, show, signs
+from office.flat import L
 from office.mesh import P, TAG, Mesh
-from office.sizes import (BAR_STOOL, BAR_TABLE, BLOCK, COUNT, DESK, FRIDGE, LOW_PLANT, MEETING_CHAIR, MEETING_TABLE, OFFICE_CHAIR,
-                          PRINTER, SIDEBOARD, TALL_PLANT, TV, UPPER, UNIT_D, WHITEBOARD)
+from office.sizes import (BAR_STOOL, BAR_TABLE, BATHROOM, BLOCK, COOLING_UNIT, COUNT, DESK, FRIDGE, GLASS_WALL, LOW_PLANT, MEETING_CHAIR, MEETING_TABLE, OFFICE_CHAIR,
+                          PRINTER, SERVER_FLOOR, SERVER_RACK, SIDEBOARD, SIGN_TOP, SIGNS, TALL_PLANT, TV, UPPER, UNIT_D, WHITEBOARD)
 
 PLINTH = 45                                          # under the printer
 BACKDROP = (0.597, 0.572, 0.535)                      # the empty floor and what is behind it
@@ -28,22 +29,102 @@ def moved(objects, middle, turn):
     return objects
 
 
+def fixed_places():
+    """Where the pieces stand that have one place in the flat: a rectangle on the plan, lower and upper edge, and where the front looks to."""
+    k, f, b, room, glass = kitchen.PLACE, flat.FIX, BATHROOM, server_room.PLACE, glass_wall.PLACE
+    tank, bowl, ledge, hung = f["bath1_tank"], f["bath1_bowl"], f["bath2_ledge"], f["bath2_bowl"]
+    out = {
+        "kitchen": (*k["block"], 0, UPPER[1], "W"), "fridge": (*k["fridge"], 0, FRIDGE["height"], "N"),
+        "server rack": (*room["rack"], SERVER_FLOOR, SERVER_RACK["high"], "S"),
+        "cooling unit": (*room["unit"], SERVER_FLOOR, COOLING_UNIT["high"], "S"),
+        "glass wall": (glass["frame"][0], glass["opening"][1], glass["frame"][1], glass["opening"][3], 0, GLASS_WALL["height"], "W"),
+        "basin 1": (*f["bath1_basin"], 28, 190, "S"), "basin 2": (*f["bath2_cabinet"], 28, 190, "W"),
+        "toilet 1": (tank[0], tank[1], bowl[2], tank[3], 0, b["tank"], "E"),
+        "toilet 2": (ledge[0], hung[1], ledge[2], ledge[3], 0, b["ledge"], "N"),
+        "bathtub": (*f["bathtub"], 0, b["tub"], "W"), "shower": (*f["shower"], 0, 217, "N"),
+    }
+    for sign, key in zip(SIGNS, SIGN_KEYS):
+        if signs.drawing(sign):
+            out[key] = (sign["place"][0], L["south"] - 4, sign["place"][1], L["south"], SIGN_TOP - signs.size(sign)[1], SIGN_TOP, "N")
+    return out
+
+
+SIGN_KEYS = ["sign " + q["name"].lower() for q in SIGNS]
+FIXED = fixed_places()
+TURNED = {"S": 0, "W": 90, "N": 180, "E": 270}         # so that the front looks to the reader
+
+
+def here(key, objects, back=False):
+    """A piece out of the flat, turned to the reader. back: the wall behind it is at y = 0, not its middle."""
+    x0, y0, x1, y1, _, _, faces = FIXED[key]
+    x, y = (x0 + x1) / 2, (y0 + y1) / 2
+    if back:
+        x, y = {"S": (x, y0), "N": (x, y1), "W": (x1, y), "E": (x0, y)}[faces]
+    return moved(objects, (x, y), TURNED[faces])
+
+
 def fridge(m):
-    x0, y0, x1, y1 = kitchen.PLACE["fridge"]
-    return moved([kitchen.fridge(m)], ((x0 + x1) / 2, (y0 + y1) / 2), 180)
+    return here("fridge", [kitchen.fridge(m)])
 
 
 def block(m):
     """The kitchen without the pipe, which belongs to the flat. Its back is at y = 0, like things on a wall."""
     k = kitchen
-    x0, y0, x1, y1 = k.PLACE["block"]
-    made = k.plinth(m) + k.bodies(m) + k.worktops(m) + k.fronts(m) + [k.sink(m), k.tap(m), k.hob(m)] + k.uppers(m) + [k.hood(m)]
-    return moved(made, (x1, (y0 + y1) / 2), 90)
+    return here("kitchen", k.plinth(m) + k.bodies(m) + k.worktops(m) + k.fronts(m) + [k.sink(m), k.tap(m), k.hob(m)] + k.uppers(m) + [k.hood(m)], True)
+
+
+def on_the_floor(objects):
+    """Down from the thin floor of the server room."""
+    for ob in objects:
+        ob.location.z -= SERVER_FLOOR / 100
+    return objects
+
+
+def rack(m):
+    return on_the_floor(here("server rack", [server_room.rack_body(m)] + [ob for some in server_room.devices(m) for ob in some]))
+
+
+def cooling_unit(m):
+    return on_the_floor(here("cooling unit", server_room.cooling_unit(m)))
+
+
+def glass(m):
+    """The glass wall with its door half open."""
+    parts = glass_wall.make(m)
+    glass_wall.slide_door(parts["door"], 0.5)
+    return here("glass wall", [ob for some in parts.values() for ob in some])
+
+
+def sign(name):
+    def build(m):
+        parts = signs.make(m)
+        for other in parts:
+            for ob in (q for some in parts[other].values() for q in some if other != name):
+                bpy.data.objects.remove(ob)
+        return here("sign " + name.lower(), parts[name]["mark"] + parts[name]["letters"], True)
+    return build
+
+
+def one_basin(n):
+    def build(m):
+        made = flat.basins(m)
+        bpy.data.objects.remove(made[1 - n])
+        return here(f"basin {n + 1}", [made[n]], True)
+    return build
 
 
 # ---- the list --------------------------------------------------------------------------------------
 Piece = namedtuple("Piece", "name size count make wall")       # wall: width and height of a piece of wall behind it
 three = lambda q: f"{q['width']} × {q['depth']} × {q['high']} cm"
+
+
+def plan_size(key):
+    """Width × depth of a piece that has its place on the plan, seen from its front."""
+    x0, y0, x1, y1, _, _, faces = FIXED[key]
+    w, d = (x1 - x0, y1 - y0) if faces in "NS" else (y1 - y0, x1 - x0)
+    return f"{w:g} × {d:g}"
+
+
 PIECES = {
     "desk 140": Piece("Desk 140", f"140 × {DESK['depth']} × {DESK['high']} cm", COUNT["desk 140"], lambda m: desks.desk(m, 140), None),
     "desk 120": Piece("Desk 120", f"120 × {DESK['depth']} × {DESK['high']} cm", COUNT["desk 120"], lambda m: desks.desk(m, 120), None),
@@ -62,7 +143,36 @@ PIECES = {
     "snake 2": Piece("", "", 0, lambda m: plants.snake(m, 2), None),
     "fridge": Piece("Fridge-freezer", "{width} × {depth} × {height} cm".format(**FRIDGE), 1, fridge, None),
     "kitchen": Piece("Kitchen", f"{BLOCK} × {UNIT_D} × {UPPER[1]} cm", 1, block, (300, 258)),
+    "glass wall": Piece("Glass wall with door", "{opening} × {depth} × {height} cm".format(**GLASS_WALL), 1, glass, None),
+    "server rack": Piece("Server rack", three(SERVER_RACK), 1, rack, None),
+    "cooling unit": Piece("Cooling unit", three(COOLING_UNIT), 1, cooling_unit, None),
+    "basin 1": Piece("Basin, bathroom 1", f"{plan_size('basin 1')} × {BATHROOM['basin']} cm", 1, one_basin(0), (110, 205)),
+    "basin 2": Piece("Basin, bathroom 2", f"{plan_size('basin 2')} × {BATHROOM['basin']} cm", 1, one_basin(1), (190, 205)),
+    "toilet 1": Piece("Toilet, bathroom 1", f"{plan_size('toilet 1')} × {BATHROOM['tank']} cm", 1,
+                      lambda m: here("toilet 1", [flat.standing_toilet(m)]), None),
+    "toilet 2": Piece("Toilet, bathroom 2", f"{plan_size('toilet 2')} × {BATHROOM['ledge']} cm", 1, lambda m: here("toilet 2", flat.hung_toilet(m)), None),
+    "bathtub": Piece("Bathtub", f"{plan_size('bathtub')} × {BATHROOM['tub']} cm", 1, lambda m: here("bathtub", [flat.bathtub(m)], True), (180, 150)),
+    "shower": Piece("Shower", f"{plan_size('shower')} cm, glass {BATHROOM['glass']} cm high", 1, lambda m: here("shower", flat.shower(m), True), (110, 235)),
 }
+for q, key in zip(SIGNS, SIGN_KEYS):                 # without their drawings there are no signs
+    if key in FIXED:
+        wide, high = signs.size(q)
+        PIECES[key] = Piece(f"Sign {q['name']}", f"{wide:.0f} × {high:.0f} cm", 1, sign(q["name"]), (wide + 28, 258))
+ORDER = [key for key in PIECES if key not in SIGN_KEYS]
+ORDER[ORDER.index("glass wall") + 1:ORDER.index("glass wall") + 1] = [key for key in SIGN_KEYS if key in PIECES]        # the signs after the glass wall
+PIECES = {key: PIECES[key] for key in ORDER}
+ASSUMED = ("tv", "fig", "snake", "server rack", "cooling unit")       # their sizes are not from an order
+NOTES = {"glass wall": "Planned, not ordered yet"}
+
+COLOURS = {                                          # in words, for people; from the orders, the messages and our own choice
+    "desk 140": "White top and white steel legs", "desk 120": "White top and white steel legs",
+    "office chair": "Black mesh, black fabric seat", "meeting table": "Oak and matt cashmere", "meeting chair": "Light warm brown fabric, chrome legs",
+    "sideboard": "Matt cashmere, oak top", "printer": "White", "whiteboard": "White, dark aluminium frame", "tv": "Black",
+    "bar table": "Graphite top, black steel", "bar stool": "Worn grey-brown fabric, black steel", "fig": "Green, light pot", "snake": "Green with light edges, dark pot",
+    "fridge": "Brushed stainless steel", "kitchen": "Matt grey-beige fronts, dark worktop, steel hood",
+    "glass wall": "Black frame, clear glass", "server rack": "Black steel", "cooling unit": "White, black grilles", "basin 1": "White, steel tap",
+    "basin 2": "White, steel tap", "toilet 1": "White", "toilet 2": "White, grey-brown ledge", "bathtub": "White, steel tap",
+    "shower": "Steel, clear glass", "sign thilo": "Black and yellow", "sign digital cube": "Green"}
 
 
 # ---- the empty floor --------------------------------------------------------------------------------
@@ -162,10 +272,16 @@ def stand(m, key, x=0.0, y=0.0, size=11):
 
 # ---- the catalogue: where everything stands ------------------------------------------------------------
 ROWS = [                                              # from the back to the front: y, free between two pieces, pieces
-    (-460, 42, [("fig", 80), ("kitchen", 300), ("fridge", 70), ("whiteboard", 230), ("tv", 195), ("fig 2", 80)]),
-    (-30, 80, [("sideboard", 178), ("desk 140", 140), ("meeting table", 220), ("desk 120", 120), ("bar table", 120)]),
-    (300, 118, [("snake", 45), ("meeting chair", 60), ("office chair", 70), ("printer", 60), ("bar stool", 60), ("snake 2", 45)]),
+    (-1050, 45, [("sign thilo", 96), ("glass wall", 330), ("kitchen", 300), ("shower", 110), ("sign digital cube", 140)]),
+    (-440, 42, [("fig", 80), ("basin 2", 190), ("whiteboard", 230), ("fridge", 70), ("tv", 195), ("basin 1", 110), ("fig 2", 80)]),
+    (-30, 46, [("sideboard", 178), ("desk 140", 140), ("meeting table", 220), ("desk 120", 120), ("bathtub", 180), ("bar table", 120)]),
+    (325, 62, [("snake", 45), ("toilet 1", 60), ("toilet 2", 95), ("server rack", 60), ("cooling unit", 60), ("office chair", 70),
+               ("meeting chair", 60), ("bar stool", 60), ("printer", 60), ("snake 2", 45)]),
 ]
+ROWS = [(y, gap, [q for q in row if q[0] in PIECES]) for y, gap, row in ROWS]
+
+
+SET_BACK = {"shower": 130}                           # its glass comes far to the front
 
 
 def places():
@@ -174,7 +290,7 @@ def places():
     for y, gap, row in ROWS:
         x = -(sum(w for _, w in row) + gap * (len(row) - 1)) / 2
         for key, wide in row:
-            out[key] = (x + wide / 2, y)
+            out[key] = (x + wide / 2, y - SET_BACK.get(key, 0))
             x += wide + gap
     return out
 
@@ -197,7 +313,7 @@ def make():
 
 # ---- views ------------------------------------------------------------------------------------------------
 # A view here is what show.orbit() takes: a point on the floor and its height, turn, down, away, lens.
-WHOLE = (0, -5, 50, -4, 27, 18.2, 93)
+WHOLE = (0, -325, 80, -4, 27, 36, 143)
 near = lambda z, turn, down, away, lens=100, x=0, y=0: (x, y, z, turn, down, away, lens)
 VIEWS = {                                             # for every piece alone: the views one after another
     "desk 140": [near(62, 24, 20, 4.6), near(84, -14, 17, 3.0), near(98, -8, 7, 1.7, x=-14)],
@@ -217,6 +333,10 @@ VIEWS = {                                             # for every piece alone: t
     "snake 2": [near(14, 14, 22, 2.3)],
     "fridge": [near(84, 24, 11, 6.8), near(96, 14, 8, 5.6)],
     "kitchen": [near(104, 22, 13, 8.8), near(108, 12, 11, 7.8)],
+    "glass wall": [near(118, 24, 11, 10.5)], "server rack": [near(48, 24, 16, 4.0)], "cooling unit": [near(38, 24, 16, 3.4)],
+    "basin 1": [near(100, 24, 12, 6.0)], "basin 2": [near(100, 24, 12, 7.0)], "toilet 1": [near(40, 30, 18, 3.4)],
+    "toilet 2": [near(52, 24, 16, 4.4)], "bathtub": [near(60, 24, 22, 6.0)], "shower": [near(108, 24, 12, 8.0)],
+    "sign thilo": [near(150, 20, 9, 7.6)], "sign digital cube": [near(150, 20, 9, 7.6)],
 }
 
 
@@ -314,7 +434,7 @@ class Path(show.Camera):
 
 
 def everything():
-    """All pieces side by side, row by row. About 24 seconds."""
+    """All pieces side by side, row by row. About 32 seconds."""
     m = begin()
     show.dress_window()
     moves, t = [], 0.6
@@ -327,6 +447,6 @@ def everything():
             t += 0.42
         t += 0.5
     yield from show.play(moves, Path([
-        (0.0, (-260, -300, 100, -10, 13, 9.5, 92)), (3.0, (180, -290, 90, 2, 16, 12.0, 92)),
-        (6.4, (0, -120, 60, -6, 22, 15.5, 92)), (9.8, WHOLE), (12.5, WHOLE),
-        (16.5, (-260, 80, 55, 12, 19, 9.0, 92)), (21.0, (260, 80, 55, -12, 19, 9.0, 92)), (25.5, WHOLE), (27.0, WHOLE)]))
+        (0.0, (-330, -1000, 110, -10, 13, 9.5, 92)), (3.0, (260, -1000, 110, 2, 14, 12.0, 92)),
+        (6.6, (0, -600, 90, -5, 19, 16.0, 92)), (9.8, (0, -200, 60, 5, 23, 18.0, 92)), (15.0, WHOLE), (17.0, WHOLE),
+        (20.5, (-260, 160, 55, 12, 19, 9.0, 92)), (25.0, (260, 160, 55, -12, 19, 9.0, 92)), (30.0, WHOLE), (32.0, WHOLE)]))

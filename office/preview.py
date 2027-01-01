@@ -1,7 +1,8 @@
 """Small pictures without a window, to check what people see.
 
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P office/preview.py -- FOLDER [name ...]
-A name is a view from VIEWS, or walk:SECONDS for one moment of the walk. For the furniture on the empty floor:
+A name is a view from VIEWS, walk:SECONDS for one moment of the walk through the empty flat, or tour:SECONDS for
+the walk through the finished office. For the furniture on the empty floor:
 cut, cut open, cut west, cut east open: from above, with cut walls.
 catalogue for all pieces side by side, or piece:NAME for one of them alone, piece:NAME:2 for its second view.
 """
@@ -12,7 +13,7 @@ import time
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from office import catalogue, glass_wall, section, show                                                        # noqa: E402
+from office import catalogue, glass_wall, section, show, tour                                                        # noqa: E402
 
 VIEWS = {
     "above": show.HOME, "street": show.STREET_VIEW, "wing": show.WING_VIEW,
@@ -84,9 +85,12 @@ def flat(folder, names):
         data.type = "ORTHO" if name in FLAT_VIEWS else "PERSP"
         if name in FLAT_VIEWS:
             view, data.ortho_scale = FLAT_VIEWS[name]
+        elif name.startswith("tour:"):
+            view = show.tour_view(float(name.split(":")[1]))
         else:
             view = walk.at(float(name.split(":")[1])) if name.startswith("walk:") else VIEWS[name]
-        glass_wall.slide_door(parts["glass wall"]["door"], 1 if name.endswith(" open") else 0)
+        slid = tour.glass_door(float(name.split(":")[1])) if name.startswith("tour:") else name.endswith(" open")
+        glass_wall.slide_door(parts["glass wall"]["door"], slid)
         show.server_door(parts)(1 if name.endswith(" open") else 0)
         lamps = [body for body, _, _ in parts["lamps"]]
         for body in lamps:                                    # from above it would hide the small room

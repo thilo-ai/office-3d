@@ -9,7 +9,7 @@ import time
 import bpy
 from mathutils import Vector
 
-from office import carpet, flat, glass_wall, kitchen, looks, outside, pictures, rooms, section, server_room, signs, slats
+from office import carpet, flat, glass_wall, kitchen, looks, outside, pictures, rooms, section, server_room, signs, slats, tour
 from office.flat import L
 from office.mesh import P, TAG
 from office.sizes import AHEAD, EYE, SIGN_TOP, SIGNS, SLATS
@@ -347,6 +347,48 @@ def walk():
     make(furnished=False)
     dress_window()
     yield from play([], walk_camera())
+
+
+def tour_view(t):
+    """The view at this second of the walk through the finished office."""
+    x, y, turn, down = tour.at(t)
+    return eye(x, y, turn, down, lens=tour.LENS)
+
+
+def walk_finished():
+    """Through the finished office, in real time. The toilets, the server room and the storage stay closed. About 62 seconds."""
+    p = make(filled=True)
+    dress_window()
+    door = p["glass wall"]["door"]
+    glass_wall.slide_door(door, tour.glass_door(0))
+    aim(tour_view(0))
+    yield 1.0                                                  # the window draws everything once before the clock starts
+    begin = time.time()
+    while (now := time.time() - begin) < tour.SECONDS:
+        glass_wall.slide_door(door, tour.glass_door(now))
+        aim(tour_view(now))
+        yield 0.01
+    aim(tour_view(tour.SECONDS))
+
+
+def show_picture(path, seconds):
+    """A finished picture fills the window for some time, then the 3D view comes back as it was."""
+    area = view_area()
+    image = bpy.data.images.load(path, check_existing=True)
+    area.type = "IMAGE_EDITOR"
+    try:
+        space = area.spaces.active
+        space.image = image
+        space.show_region_header = space.show_region_toolbar = space.show_region_ui = False
+        yield 0.5
+        region = next(r for r in area.regions if r.type == "WINDOW")
+        with bpy.context.temp_override(window=bpy.context.window_manager.windows[0], area=area, region=region):
+            bpy.ops.image.view_all(fit_view=True)
+        end = time.time() + seconds
+        while time.time() < end:
+            yield 0.2
+    finally:
+        area.type = "VIEW_3D"
 
 
 BLOCK_BOX, FRIDGE_BOX = kitchen.PLACE["block"], kitchen.PLACE["fridge"]

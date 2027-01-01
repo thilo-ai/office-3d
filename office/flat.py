@@ -9,12 +9,13 @@ import bpy
 from office.mesh import P, Mesh, on_wall, oval
 from office.sizes import (BIG_GLASS_TOP, CARPET, CEILING, COOLER_H, COVER_HOLES, DOOR_H, FACADE, LOW_PANE, NARROW_PART, OUTLET,
                           OUTDOOR_UNIT, OUTER_WALL, PARAPET, PLANK, RADIATOR_H, RAILING, SILL,
-                          SIZES, SKIRTING, SLATS, SMALL_GLASS_TOP, TERRACE_DOOR, TILE, TILES, WATER, WINDOW_TOP, fixtures, lamps,
+                          BATHROOM, SIZES, SKIRTING, SLATS, SMALL_GLASS_TOP, TERRACE_DOOR, TILE, TILES, WATER, WINDOW_TOP, fixtures, lamps,
                           layout, openings)
 
 L = layout()
 DOORS = openings(L)
 FIX = fixtures(L)
+LEDGE_H, GLASS_H = BATHROOM["ledge"], BATHROOM["glass"]
 WALL, CUT, RENDER = 0, 1, 2
 
 
@@ -444,13 +445,9 @@ def wc(m):
     return [basin(m, "WC cabinet", FIX["wc_cabinet"], "W"), toilet(m, "WC toilet", FIX["wc_tank"], FIX["wc_bowl"], (0, 1))]
 
 
-def bathrooms(m):
-    f, made = FIX, []
-    made.append(toilet(m, "bathroom 1 toilet", f["bath1_tank"], f["bath1_bowl"], (1, 0)))
-    made.append(basin(m, "bathroom 1 basin", f["bath1_basin"], "N"))
-    # bathtub
-    x0, y0, x1, y1 = f["bathtub"]
-    a0, b0, a1, b1 = f["bathtub_inside"]
+def bathtub(m):
+    x0, y0, x1, y1 = FIX["bathtub"]
+    a0, b0, a1, b1 = FIX["bathtub_inside"]
     cx, cy, ix, iy = (x0 + x1) / 2, (y0 + y1) / 2, (a0 + a1) / 2, (b0 + b1) / 2
     tub = Mesh("bathtub", m["ceramic"], m["steel"])
     out = lambda z: oval(cx, cy, z, (x1 - x0) / 2, (y1 - y0) / 2, 48, 30)
@@ -461,28 +458,36 @@ def bathrooms(m):
     tub.tube([(wx - 6, cy, 75), (wx - 14, cy, 72)], 1.4, 1)
     tub.tube([(wx - 5, cy + 30, 122), (wx - 8, cy + 30, 128)], 4.5, 1, 14)
     tub.tube([(wx - 5, cy + 30, 122), (wx - 6, cy + 27, 98), (wx - 9, cy + 16, 66), (wx - 7, cy + 5, 66), (wx - 6, cy, 73)], 0.7, 1)
-    made.append(tub.object((cx, cy, 0), smooth=35))
-    # towel radiator: between the door and the bathtub, on the south wall
+    return tub.object((cx, cy, 0), smooth=35)
+
+
+def towel_radiator(m):
+    """Between the door and the bathtub, on the south wall."""
     tx0 = next(d for d in DOORS if d["name"] == "bathroom 1")["box"][2] + 5
-    tx1, ty = x0 - 3, L["bath1_s"]
+    tx1, ty = FIX["bathtub"][0] - 3, L["bath1_s"]
     tr = Mesh("towel radiator", m["paint"])
     for x in (tx0, tx1):
         tr.tube([(x, ty - 6, 75), (x, ty - 6, 195)], 1.5, 0, 10)
     for k in range(17):
         z = 80 + k * 7 - (0 if k % 6 else 2)
         tr.tube([(tx0, ty - 7, z), (tx1, ty - 7, z)], 1.0)
-    made.append(tr.object(((tx0 + tx1) / 2, ty, 75), smooth=35))
-    # bathroom 2: ledge with the flush plate, toilet, cabinet, shower
-    l = f["bath2_ledge"]
+    return tr.object(((tx0 + tx1) / 2, ty, 75), smooth=35)
+
+
+def hung_toilet(m):
+    """Bathroom 2: the ledge with the flush plate, and the toilet that hangs on it."""
+    l, bowl = FIX["bath2_ledge"], FIX["bath2_bowl"]
     ledge = Mesh("bathroom 2 ledge", m["taupe_wall"], m["plastic"])
-    ledge.box(*l[:2], 0, *l[2:], 112)
-    c = (f["bath2_bowl"][0] + f["bath2_bowl"][2]) / 2
+    ledge.box(*l[:2], 0, *l[2:], LEDGE_H)
+    c = (bowl[0] + bowl[2]) / 2
     ledge.box(c - 12, l[1] - 1, 88, c + 12, l[1], 104, 1)
-    made.append(ledge.object(((l[0] + l[2]) / 2, l[3], 0)))
-    bowl = f["bath2_bowl"]
-    made.append(toilet(m, "bathroom 2 toilet", None, (bowl[0], bowl[1], bowl[2], l[1]), (0, -1), True))
-    made.append(basin(m, "bathroom 2 cabinet", f["bath2_cabinet"], "E"))
-    sx0, sy0, sx1, sy1 = f["shower"]
+    return [ledge.object(((l[0] + l[2]) / 2, l[3], 0)),
+            toilet(m, "bathroom 2 toilet", None, (bowl[0], bowl[1], bowl[2], l[1]), (0, -1), True)]
+
+
+def shower(m):
+    """The rain shower with its drain, and the fixed glass."""
+    sx0, sy0, sx1, sy1 = FIX["shower"]
     sh = Mesh("shower", m["steel"], m["dark"])
     mid = (sx0 + sx1) / 2
     sh.tube([(mid, sy1 - 4, 105), (mid, sy1 - 4, 212), (mid, sy1 - 8, 217), (mid, sy1 - 40, 217)], 1.1, 0, 10)
@@ -491,13 +496,27 @@ def bathrooms(m):
     sh.tube([(mid + 1, sy1 - 7, 165), (mid + 1, sy1 - 12, 172)], 4.5, 0, 14)
     sh.box(sx0 + 8, sy1 - 14, 0.1, sx1 - 8, sy1 - 7, 0.4, 1)
     sh.tube([(sx0, sy0 + 112, 208), (sx1, sy0 + 112, 208)], 0.9)
-    made.append(sh.object((mid, sy1, 0), smooth=35))
-    gx, g0, _, g1 = f["shower_glass"]
+    made = [sh.object((mid, sy1, 0), smooth=35)]
+    gx, g0, _, g1 = FIX["shower_glass"]
     pane = Mesh("shower glass", m["glass"], m["steel"])
-    pane.box(gx - 0.4, g0, 1, gx + 0.4, g1, 206).box(gx - 1, g0, 0, gx + 1, g1, 1.5, 1)
+    pane.box(gx - 0.4, g0, 1, gx + 0.4, g1, GLASS_H).box(gx - 1, g0, 0, gx + 1, g1, 1.5, 1)
     p = pane.object((gx, g0, 0))
     p.visible_shadow = False
     return made + [p]
+
+
+def basins(m):
+    """The basin in bathroom 1 and the one in bathroom 2."""
+    return basin(m, "bathroom 1 basin", FIX["bath1_basin"], "N"), basin(m, "bathroom 2 cabinet", FIX["bath2_cabinet"], "E")
+
+
+def standing_toilet(m):
+    return toilet(m, "bathroom 1 toilet", FIX["bath1_tank"], FIX["bath1_bowl"], (1, 0))
+
+
+def bathrooms(m):
+    first, second = standing_toilet(m), basins(m)
+    return [first, second[0], bathtub(m), towel_radiator(m), *hung_toilet(m), second[1], *shower(m)]
 
 
 def storage(m):
