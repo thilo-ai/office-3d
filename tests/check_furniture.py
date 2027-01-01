@@ -10,8 +10,8 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from office import catalogue                                                   # noqa: E402
-from office.sizes import (BAR_STOOL, BAR_TABLE, BLOCK, DESK, FRIDGE, LAPTOP, LOW_PLANT, MEETING_CHAIR, MEETING_TABLE,      # noqa: E402
-                          MONITOR, OFFICE_CHAIR, PRINTER, RISER, SIDEBOARD, TALL_PLANT, TV, UPPER, WHITEBOARD)
+from office.sizes import (BAR_STOOL, BAR_TABLE, BATHROOM, BLOCK, COOLING_UNIT, DESK, FRIDGE, GLASS_WALL, LAPTOP, LOW_PLANT, MEETING_CHAIR, MEETING_TABLE,      # noqa: E402
+                          MONITOR, OFFICE_CHAIR, PRINTER, RISER, SERVER_FLOOR, SERVER_RACK, SIDEBOARD, TALL_PLANT, TV, UPPER, WHITEBOARD)
 
 m = catalogue.begin()
 bad = 0
@@ -44,7 +44,14 @@ WANT = {
     "fig": (None, None, TALL_PLANT["high"]), "fig 2": (None, None, TALL_PLANT["high"]),
     "snake": (None, None, LOW_PLANT["high"]), "snake 2": (None, None, LOW_PLANT["high"]),
     "fridge": (FRIDGE["width"], FRIDGE["depth"], FRIDGE["height"]), "kitchen": (BLOCK, None, UPPER[1]),
+    "glass wall": (GLASS_WALL["opening"], None, GLASS_WALL["height"]),
+    "server rack": (SERVER_RACK["width"], None, SERVER_RACK["high"] - SERVER_FLOOR),                # the cables hang out in front
+    "cooling unit": (COOLING_UNIT["width"], None, COOLING_UNIT["high"] + 0.25 - SERVER_FLOOR),            # with its buttons
+    "basin 1": (80, 46, None), "basin 2": (166, 45, None), "toilet 1": (38, 54, BATHROOM["tank"]), "toilet 2": (90, 72, BATHROOM["ledge"]),
+    "bathtub": (160, 70, None),                                                  # shower: the pipe stands 2.8 off the wall
+    "shower": (91, 186 - 2.8, 217 + 1.1), "sign thilo": (68, 3.5, 106.2), "sign digital cube": (110.3, 3.5, 110.1),
 }
+HANGS = ("whiteboard", "tv", "printer", "basin 1", "basin 2", "sign thilo", "sign digital cube")
 for key, piece in catalogue.PIECES.items():
     s = catalogue.stand(m, key)
     bpy.context.view_layer.update()
@@ -64,7 +71,7 @@ for key, piece in catalogue.PIECES.items():
         for what, a, b in zip(("width", "depth", "height"), got, WANT[key]):
             if b is not None:
                 compare(f"{key}, {what}", a, b)
-    if key not in ("whiteboard", "tv", "printer"):
+    if key not in HANGS:
         compare(f"{key}, lowest point", got[3], 0)
     for ob in family(s.holder)[::-1]:
         bpy.data.objects.remove(ob)

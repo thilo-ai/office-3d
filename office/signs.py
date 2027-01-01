@@ -51,12 +51,24 @@ def piece(name, mat, rings, thick, right):
     return me.object(middle, smooth=30)
 
 
+def drawing(sign):
+    """Where the drawing of a sign is, or None."""
+    path = os.path.join(FOLDER, sign["file"])
+    return path if os.path.exists(path) else None
+
+
+def size(sign):
+    """Width and height, read from its drawing."""
+    points = [q for _, rings in svg.shapes(drawing(sign)) for r in rings for q in r]
+    return tuple(max(q[k] for q in points) - min(q[k] for q in points) for k in (0, 1))
+
+
 def make(m):
     """For every sign the pieces of its mark, from the middle outwards, and its letters, in reading order."""
     made = {}
     for sign in SIGNS:
-        path = os.path.join(FOLDER, sign["file"])
-        if not os.path.exists(path):
+        path = drawing(sign)
+        if not path:
             print("no drawing for the sign", sign["name"])
             continue
         parts = dict(mark=[], letters=[])

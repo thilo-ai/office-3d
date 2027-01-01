@@ -1,0 +1,1146 @@
+[
+ {
+  "id": "desk-140",
+  "name": "Desk 140",
+  "size": "140 × 80 × 75 cm",
+  "colour": "White top and white steel legs",
+  "count": 5,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 140,
+  "high": 132,
+  "places": [
+   {
+    "at": [
+     1.875,
+     0.666,
+     0.72
+    ],
+    "size": [
+     0.8,
+     1.32,
+     1.4
+    ],
+    "faces": "W"
+   },
+   {
+    "at": [
+     2.725,
+     0.666,
+     0.72
+    ],
+    "size": [
+     0.8,
+     1.32,
+     1.4
+    ],
+    "faces": "E"
+   },
+   {
+    "at": [
+     11.62,
+     0.666,
+     1.1
+    ],
+    "size": [
+     0.8,
+     1.32,
+     1.4
+    ],
+    "faces": "E"
+   },
+   {
+    "at": [
+     13.527,
+     0.666,
+     2.43
+    ],
+    "size": [
+     1.4,
+     1.32,
+     0.8
+    ],
+    "faces": "N"
+   },
+   {
+    "at": [
+     14.93,
+     0.666,
+     2.43
+    ],
+    "size": [
+     1.4,
+     1.32,
+     0.8
+    ],
+    "faces": "N"
+   }
+  ]
+ },
+ {
+  "id": "desk-120",
+  "name": "Desk 120",
+  "size": "120 × 80 × 75 cm",
+  "colour": "White top and white steel legs",
+  "count": 6,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 120,
+  "high": 132,
+  "places": [
+   {
+    "at": [
+     1.207,
+     0.666,
+     3.715
+    ],
+    "size": [
+     1.2,
+     1.32,
+     0.8
+    ],
+    "faces": "N"
+   },
+   {
+    "at": [
+     2.41,
+     0.666,
+     3.715
+    ],
+    "size": [
+     1.2,
+     1.32,
+     0.8
+    ],
+    "faces": "N"
+   },
+   {
+    "at": [
+     3.613,
+     0.666,
+     3.715
+    ],
+    "size": [
+     1.2,
+     1.32,
+     0.8
+    ],
+    "faces": "N"
+   },
+   {
+    "at": [
+     1.207,
+     0.666,
+     4.565
+    ],
+    "size": [
+     1.2,
+     1.32,
+     0.8
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     2.41,
+     0.666,
+     4.565
+    ],
+    "size": [
+     1.2,
+     1.32,
+     0.8
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     3.613,
+     0.666,
+     4.565
+    ],
+    "size": [
+     1.2,
+     1.32,
+     0.8
+    ],
+    "faces": "S"
+   }
+  ]
+ },
+ {
+  "id": "office-chair",
+  "name": "Office chair",
+  "size": "66 × 66 × 125 to 133 cm",
+  "colour": "Black mesh, black fabric seat",
+  "count": 12,
+  "spare": 1,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 66,
+  "high": 129,
+  "places": [
+   {
+    "at": [
+     1.207,
+     0.651,
+     3.185
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     2.41,
+     0.651,
+     3.185
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     3.613,
+     0.651,
+     3.185
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     1.207,
+     0.651,
+     5.095
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "N"
+   },
+   {
+    "at": [
+     2.41,
+     0.651,
+     5.095
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "N"
+   },
+   {
+    "at": [
+     3.613,
+     0.651,
+     5.095
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "N"
+   },
+   {
+    "at": [
+     1.345,
+     0.651,
+     0.72
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "E"
+   },
+   {
+    "at": [
+     3.255,
+     0.651,
+     0.72
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "W"
+   },
+   {
+    "at": [
+     12.15,
+     0.651,
+     1.1
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "W"
+   },
+   {
+    "at": [
+     13.527,
+     0.651,
+     1.9
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     14.93,
+     0.651,
+     1.9
+    ],
+    "size": [
+     0.66,
+     1.29,
+     0.66
+    ],
+    "faces": "S"
+   }
+  ]
+ },
+ {
+  "id": "meeting-table",
+  "name": "Meeting table",
+  "size": "220 × 90 × 77 cm",
+  "colour": "Oak and matt cashmere",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 220,
+  "high": 77,
+  "places": [
+   {
+    "at": [
+     13.435,
+     0.391,
+     4.31
+    ],
+    "size": [
+     2.2,
+     0.77,
+     0.9
+    ],
+    "faces": "S"
+   }
+  ]
+ },
+ {
+  "id": "meeting-chair",
+  "name": "Meeting chair",
+  "size": "45 × 64 × 100 cm",
+  "colour": "Light warm brown fabric, chrome legs",
+  "count": 8,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 45,
+  "high": 100,
+  "places": [
+   {
+    "at": [
+     12.61,
+     0.506,
+     3.66
+    ],
+    "size": [
+     0.45,
+     1.0,
+     0.64
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     13.16,
+     0.506,
+     3.66
+    ],
+    "size": [
+     0.45,
+     1.0,
+     0.64
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     13.71,
+     0.506,
+     3.66
+    ],
+    "size": [
+     0.45,
+     1.0,
+     0.64
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     14.26,
+     0.506,
+     3.66
+    ],
+    "size": [
+     0.45,
+     1.0,
+     0.64
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     12.61,
+     0.506,
+     4.96
+    ],
+    "size": [
+     0.45,
+     1.0,
+     0.64
+    ],
+    "faces": "N"
+   },
+   {
+    "at": [
+     13.16,
+     0.506,
+     4.96
+    ],
+    "size": [
+     0.45,
+     1.0,
+     0.64
+    ],
+    "faces": "N"
+   },
+   {
+    "at": [
+     13.71,
+     0.506,
+     4.96
+    ],
+    "size": [
+     0.45,
+     1.0,
+     0.64
+    ],
+    "faces": "N"
+   },
+   {
+    "at": [
+     14.26,
+     0.506,
+     4.96
+    ],
+    "size": [
+     0.45,
+     1.0,
+     0.64
+    ],
+    "faces": "N"
+   }
+  ]
+ },
+ {
+  "id": "sideboard",
+  "name": "Sideboard",
+  "size": "178 × 44 × 87 cm",
+  "colour": "Matt cashmere, oak top",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 178,
+  "high": 87,
+  "places": [
+   {
+    "at": [
+     14.74,
+     0.441,
+     5.84
+    ],
+    "size": [
+     1.78,
+     0.87,
+     0.44
+    ],
+    "faces": "N"
+   }
+  ]
+ },
+ {
+  "id": "printer",
+  "name": "Printer",
+  "size": "40 × 40 × 30 cm",
+  "colour": "White",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 40,
+  "high": 30,
+  "places": [
+   {
+    "at": [
+     15.31,
+     1.026,
+     5.84
+    ],
+    "size": [
+     0.4,
+     0.3,
+     0.4
+    ],
+    "faces": "N"
+   }
+  ]
+ },
+ {
+  "id": "whiteboard",
+  "name": "Whiteboard",
+  "size": "180 × 120 cm",
+  "colour": "White, dark aluminium frame",
+  "count": 2,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 180,
+  "high": 120,
+  "places": [
+   {
+    "at": [
+     13.8,
+     1.5,
+     0.0
+    ],
+    "size": [
+     1.8,
+     1.2,
+     0.08
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     13.32,
+     1.5,
+     3.0
+    ],
+    "size": [
+     1.8,
+     1.2,
+     0.08
+    ],
+    "faces": "S"
+   }
+  ]
+ },
+ {
+  "id": "tv",
+  "name": "TV, 65 inch",
+  "size": "145 × 83 cm",
+  "colour": "Black",
+  "count": 1,
+  "spare": 0,
+  "assumed": true,
+  "note": "",
+  "outside": false,
+  "wide": 145,
+  "high": 83,
+  "places": [
+   {
+    "at": [
+     11.241,
+     1.365,
+     5.09
+    ],
+    "size": [
+     0.12,
+     0.83,
+     1.45
+    ],
+    "faces": "E"
+   }
+  ]
+ },
+ {
+  "id": "bar-table",
+  "name": "Bar table",
+  "size": "120 × 70 × 105 cm",
+  "colour": "Graphite top, black steel",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 120,
+  "high": 105,
+  "places": [
+   {
+    "at": [
+     6.11,
+     0.525,
+     4.0
+    ],
+    "size": [
+     0.7,
+     1.05,
+     1.2
+    ],
+    "faces": "E"
+   }
+  ]
+ },
+ {
+  "id": "bar-stool",
+  "name": "Bar stool",
+  "size": "51 × 52 × 96 cm",
+  "colour": "Worn grey-brown fabric, black steel",
+  "count": 4,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 51,
+  "high": 96,
+  "places": [
+   {
+    "at": [
+     5.8,
+     0.48,
+     3.735
+    ],
+    "size": [
+     0.52,
+     0.96,
+     0.51
+    ],
+    "faces": "E"
+   },
+   {
+    "at": [
+     5.8,
+     0.48,
+     4.265
+    ],
+    "size": [
+     0.52,
+     0.96,
+     0.51
+    ],
+    "faces": "E"
+   },
+   {
+    "at": [
+     6.42,
+     0.48,
+     3.735
+    ],
+    "size": [
+     0.52,
+     0.96,
+     0.51
+    ],
+    "faces": "W"
+   },
+   {
+    "at": [
+     6.42,
+     0.48,
+     4.265
+    ],
+    "size": [
+     0.52,
+     0.96,
+     0.51
+    ],
+    "faces": "W"
+   }
+  ]
+ },
+ {
+  "id": "fig",
+  "name": "Tall plant",
+  "size": "160 cm high",
+  "colour": "Green, light pot",
+  "count": 2,
+  "spare": 0,
+  "assumed": true,
+  "note": "",
+  "outside": false,
+  "wide": 86,
+  "high": 160,
+  "places": [
+   {
+    "at": [
+     6.16,
+     0.8,
+     5.64
+    ],
+    "size": [
+     0.8,
+     1.6,
+     0.8
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     15.21,
+     0.806,
+     0.44
+    ],
+    "size": [
+     0.8,
+     1.6,
+     0.8
+    ],
+    "faces": "S"
+   }
+  ]
+ },
+ {
+  "id": "snake",
+  "name": "Low plant",
+  "size": "50 cm high",
+  "colour": "Green with light edges, dark pot",
+  "count": 2,
+  "spare": 0,
+  "assumed": true,
+  "note": "",
+  "outside": false,
+  "wide": 24,
+  "high": 50,
+  "places": [
+   {
+    "at": [
+     0.2,
+     0.256,
+     0.2
+    ],
+    "size": [
+     0.3,
+     0.5,
+     0.3
+    ],
+    "faces": "S"
+   },
+   {
+    "at": [
+     15.45,
+     0.256,
+     3.2
+    ],
+    "size": [
+     0.3,
+     0.5,
+     0.3
+    ],
+    "faces": "S"
+   }
+  ]
+ },
+ {
+  "id": "fridge",
+  "name": "Fridge-freezer",
+  "size": "70 × 67 × 203 cm",
+  "colour": "Brushed stainless steel",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 70,
+  "high": 203,
+  "places": [
+   {
+    "at": [
+     5.33,
+     1.015,
+     5.725
+    ],
+    "size": [
+     0.7,
+     2.03,
+     0.67
+    ],
+    "faces": "N"
+   }
+  ]
+ },
+ {
+  "id": "kitchen",
+  "name": "Kitchen",
+  "size": "276 × 60 × 242 cm",
+  "colour": "Matt grey-beige fronts, dark worktop, steel hood",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 276,
+  "high": 242,
+  "places": [
+   {
+    "at": [
+     7.81,
+     1.21,
+     4.35
+    ],
+    "size": [
+     0.6,
+     2.42,
+     2.76
+    ],
+    "faces": "W"
+   }
+  ]
+ },
+ {
+  "id": "glass-wall",
+  "name": "Glass wall with door",
+  "size": "330 × 8 × 261 cm",
+  "colour": "Black frame, clear glass",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "Planned, not ordered yet",
+  "outside": false,
+  "wide": 330,
+  "high": 261,
+  "places": [
+   {
+    "at": [
+     4.89,
+     1.305,
+     3.85
+    ],
+    "size": [
+     0.08,
+     2.61,
+     3.3
+    ],
+    "faces": "W"
+   }
+  ]
+ },
+ {
+  "id": "sign-thilo",
+  "name": "Sign Thilo",
+  "size": "68 × 106 cm",
+  "colour": "Black and yellow",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": true,
+  "wide": 68,
+  "high": 106,
+  "places": [
+   {
+    "at": [
+     2.2,
+     1.919,
+     6.06
+    ],
+    "size": [
+     0.68,
+     1.062,
+     0.04
+    ],
+    "faces": "N"
+   }
+  ]
+ },
+ {
+  "id": "sign-digital-cube",
+  "name": "Sign Digital Cube",
+  "size": "110 × 110 cm",
+  "colour": "Green",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": true,
+  "wide": 110,
+  "high": 110,
+  "places": [
+   {
+    "at": [
+     3.695,
+     1.9,
+     6.06
+    ],
+    "size": [
+     1.11,
+     1.101,
+     0.04
+    ],
+    "faces": "N"
+   }
+  ]
+ },
+ {
+  "id": "server-rack",
+  "name": "Server rack",
+  "size": "60 × 60 × 95 cm",
+  "colour": "Black steel",
+  "count": 1,
+  "spare": 0,
+  "assumed": true,
+  "note": "",
+  "outside": false,
+  "wide": 60,
+  "high": 95,
+  "places": [
+   {
+    "at": [
+     5.7,
+     0.477,
+     0.76
+    ],
+    "size": [
+     0.6,
+     0.946,
+     0.6
+    ],
+    "faces": "S"
+   }
+  ]
+ },
+ {
+  "id": "cooling-unit",
+  "name": "Cooling unit",
+  "size": "40 × 36 × 75 cm",
+  "colour": "White, black grilles",
+  "count": 1,
+  "spare": 0,
+  "assumed": true,
+  "note": "",
+  "outside": false,
+  "wide": 40,
+  "high": 75,
+  "places": [
+   {
+    "at": [
+     5.14,
+     0.377,
+     0.84
+    ],
+    "size": [
+     0.4,
+     0.746,
+     0.36
+    ],
+    "faces": "S"
+   }
+  ]
+ },
+ {
+  "id": "basin-1",
+  "name": "Basin, bathroom 1",
+  "size": "80 × 46 × 92 cm",
+  "colour": "White, steel tap",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 80,
+  "high": 162,
+  "places": [
+   {
+    "at": [
+     9.73,
+     1.09,
+     0.23
+    ],
+    "size": [
+     0.8,
+     1.62,
+     0.46
+    ],
+    "faces": "S"
+   }
+  ]
+ },
+ {
+  "id": "basin-2",
+  "name": "Basin, bathroom 2",
+  "size": "166 × 45 × 92 cm",
+  "colour": "White, steel tap",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 166,
+  "high": 162,
+  "places": [
+   {
+    "at": [
+     10.855,
+     1.09,
+     5.15
+    ],
+    "size": [
+     0.45,
+     1.62,
+     1.66
+    ],
+    "faces": "W"
+   }
+  ]
+ },
+ {
+  "id": "toilet-1",
+  "name": "Toilet, bathroom 1",
+  "size": "38 × 54 × 81 cm",
+  "colour": "White",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 38,
+  "high": 81,
+  "places": [
+   {
+    "at": [
+     8.5,
+     0.405,
+     0.9
+    ],
+    "size": [
+     0.54,
+     0.81,
+     0.38
+    ],
+    "faces": "E"
+   }
+  ]
+ },
+ {
+  "id": "toilet-2",
+  "name": "Toilet, bathroom 2",
+  "size": "90 × 72 × 112 cm",
+  "colour": "White, grey-brown ledge",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 90,
+  "high": 112,
+  "places": [
+   {
+    "at": [
+     9.61,
+     0.56,
+     5.72
+    ],
+    "size": [
+     0.9,
+     1.12,
+     0.72
+    ],
+    "faces": "N"
+   }
+  ]
+ },
+ {
+  "id": "bathtub",
+  "name": "Bathtub",
+  "size": "160 × 70 × 56 cm",
+  "colour": "White, steel tap",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 160,
+  "high": 130,
+  "places": [
+   {
+    "at": [
+     10.73,
+     0.28,
+     0.83
+    ],
+    "size": [
+     0.7,
+     0.56,
+     1.6
+    ],
+    "faces": "W"
+   }
+  ]
+ },
+ {
+  "id": "shower",
+  "name": "Shower",
+  "size": "90 × 186 cm, glass 206 cm high",
+  "colour": "Steel, clear glass",
+  "count": 1,
+  "spare": 0,
+  "assumed": false,
+  "note": "",
+  "outside": false,
+  "wide": 91,
+  "high": 218,
+  "places": [
+   {
+    "at": [
+     8.68,
+     1.085,
+     5.15
+    ],
+    "size": [
+     0.9,
+     2.17,
+     1.86
+    ],
+    "faces": "N"
+   }
+  ]
+ }
+]

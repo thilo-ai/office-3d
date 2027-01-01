@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the walk was calculated</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--soft:#666;--grid:#e7e7e7;--axis:#c2c2c2;--a:#257de0;--b:#f47230;--c:#00b894;--pale:#9dc8f7;--h1:#cce3fd;--h2:#6aabf1;--h3:#1757ac}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--soft:#9c9c9c;--grid:#303030;--axis:#474747;--a:#338ced;--b:#e76624;--c:#00a888;--pale:#1b4a80;--h1:#0e3d7e;--h2:#2370cd;--h3:#9dc8f7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:48px 32px 56px}
+h1{font-size:34px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:20px;margin:0 0 2px}
+p{margin:0;color:var(--soft);max-width:78ch}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin:32px 0 40px;padding:0}
+.numbers div{display:flex;flex-direction:column}
+.numbers dt{font-size:15px}
+.numbers dd{margin:0;font-size:38px;font-weight:600;line-height:1.2}
+.numbers dd+dd{font-size:14px;font-weight:400;color:var(--soft)}
+section{background:var(--surface);border-radius:6px;padding:24px 24px 14px;margin:0 0 20px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:var(--soft)}
+.key i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.key i.box{height:12px}
+.key i.dot{width:8px;height:8px;border-radius:50%}
+.chart{position:relative;margin-top:6px}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+svg:focus-visible{outline:2px solid var(--a);outline-offset:4px;border-radius:4px}
+text{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--soft);font-variant-numeric:tabular-nums}
+text.say{fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.band{fill:var(--soft);opacity:.13}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--axis);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.5;white-space:nowrap;display:none}
+.tip b{display:block}
+.tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+details{margin-top:28px}
+summary{cursor:pointer;font-weight:600}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;margin-top:12px;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-weight:600}th:first-child,td:first-child{text-align:left}
+@media (max-width:760px){main{padding:28px 16px}.numbers{grid-template-columns:1fr 1fr;gap:20px}section{padding:18px 14px 10px}.numbers dd{font-size:30px}}
+</style>
+<main>
+<h1>How the walk was calculated</h1>
+<p>{{when}}</p>
+<dl class="numbers">
+<div><dt>Calculating</dt><dd>{{total}}</dd><dd>All pictures together</dd></div>
+<div><dt>One picture</dt><dd>{{mean}}</dd><dd>{{span}}</dd></div>
+<div><dt>Hottest place on the chip</dt><dd>{{chip}}</dd><dd>{{chip_note}}</dd></div>
+<div><dt>Waits to cool down</dt><dd>{{waits}}</dd><dd>{{waits_note}}</dd></div>
+</dl>
+<section>
+<h2>Temperature</h2>
+<p>The hottest value in every minute. The battery reached {{battery}} °C and the disk {{disk}} °C at most. The dashed lines are the limits at which the calculation would have waited.</p>
+<ul class="key"><li><i style="background:var(--b)"></i>Chip</li><li><i style="background:var(--c)"></i>Disk</li><li><i style="background:var(--a)"></i>Battery</li></ul>
+<div class="chart" id="heat"></div>
+</section>
+<section>
+<h2>Load</h2>
+<p>The mean of every minute, for everything that ran on this computer, not only the walk.</p>
+<ul class="key"><li><i style="background:var(--a)"></i>Graphics chip</li><li><i style="background:var(--b)"></i>Processor, all cores together</li></ul>
+<div class="chart" id="load"></div>
+</section>
+<section>
+<h2>Time per picture</h2>
+<p>Half of the pictures took less than {{median}} seconds. The slowest was picture {{worst_n}} with {{worst}} seconds. {{about}}</p>
+<ul class="key"><li><i class="dot" style="background:var(--pale)"></i>One picture</li><li><i style="background:var(--a)"></i>The middle of 31 pictures in a row</li></ul>
+<div class="chart" id="time"></div>
+</section>
+<section>
+<h2>Heat level from macOS</h2>
+<p>The system reported heavy heat for {{heavy}} % of the time. {{same}}</p>
+<ul class="key" id="levels"></ul>
+<div class="chart" id="slow"></div>
+</section>
+<details><summary>All values by the hour</summary><div class="wide"><table id="table"></table></div></details>
+</main>
+<script>
+const D={{data}};
+const NS="http://www.w3.org/2000/svg",L=44,R=132;
+const el=(n,a,p,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const charts=[];
+function chart(id,{high,top,unit,step,lines=[],limits=[],dots,strip,name}){
+  const box=document.getElementById(id);
+  const draw=()=>{
+    box.replaceChildren();
+    const W=box.clientWidth,narrow=W<620,r=narrow?16:R,H=high+30,roof=D.battery.length&&!strip?28:10;
+    const X=t=>L+(W-L-r)*t/D.span,Y=v=>high-(high-roof)*v/top;
+    const s=el("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":name,tabindex:0},box);
+    if(!strip)for(const [a,b] of D.battery){el("rect",{class:"band",x:X(a),width:X(b)-X(a),y:roof,height:high-roof},s);el("text",{x:(X(a)+X(b))/2,y:roof-8,"text-anchor":"middle"},s,"On battery")}
+    if(!strip)for(let v=0;v<=top;v+=step){el("line",{x1:L,x2:W-r,y1:Y(v),y2:Y(v),stroke:`var(--${v?"grid":"axis"})`},s);el("text",{x:L-8,y:Y(v)+4,"text-anchor":"end"},s,v+(v+step>top?unit:""))}
+    for(const [t,w] of D.ticks.filter((_,k)=>!narrow||k%2==0)){el("line",{x1:X(t),x2:X(t),y1:high,y2:high+5,stroke:"var(--axis)"},s);el("text",{x:X(t),y:high+21,"text-anchor":"middle"},s,w)}
+    for(const [v,w,under] of limits){el("line",{x1:L,x2:W-r,y1:Y(v),y2:Y(v),stroke:"var(--soft)","stroke-width":1.5,"stroke-dasharray":"6 4"},s);narrow?el("text",{x:W-r,y:Y(v)+(under?15:-5),"text-anchor":"end"},s,w):el("text",{x:W-r+10,y:Y(v)+4},s,w)}
+    if(strip)strip(s,X,high);
+    if(dots)for(const q of D.shots)el("circle",{cx:X(q.t),cy:Y(q.s),r:2,fill:"var(--pale)"},s);
+    for(const {key,color,of,label,dy=0} of lines){
+      let d="",pen=false,last;
+      for(const p of of){if(!p||p[key]==null){pen=false;continue}d+=(pen?"L":"M")+X(p.t).toFixed(1)+" "+Y(p[key]).toFixed(1);pen=true;last=p}
+      el("path",{d,fill:"none",stroke:`var(${color})`,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"},s);
+      if(!narrow)el("text",{class:"say",x:W-r+10,y:Y(last[key])+4+dy},s,label(last[key]));
+    }
+    if(dots&&!narrow){const q=D.worst;el("circle",{cx:X(q.t),cy:Y(q.s),r:4,fill:"var(--a)",stroke:"var(--surface)","stroke-width":2},s);el("text",{class:"say",x:X(q.t)-10,y:Y(q.s)+4,"text-anchor":X(q.t)>L+165?"end":"start",dx:X(q.t)>L+165?0:20},s,`${Math.round(q.s)} s, picture ${q.n} at ${q.at}`);for(const m of D.notes)el("text",{x:X(m.t)+9,y:Y(m.s)+4},s,m.text)}
+    const cross=el("line",{y1:0,y2:high,stroke:"var(--soft)",visibility:"hidden"},s),tip=document.createElement("div");tip.className="tip";box.append(tip);
+    const list=(dots?D.shots:D.points).filter(Boolean);let k=0;
+    const show=n=>{k=Math.min(Math.max(n,0),list.length-1);const p=list[k],x=X(p.t);cross.setAttribute("x1",x);cross.setAttribute("x2",x);cross.setAttribute("visibility","visible");
+      tip.replaceChildren();const b=document.createElement("b");b.textContent=dots?`${p.at}, picture ${p.n}`:p.at;tip.append(b);
+      const say=dots?[["--pale","This picture",p.s+" s"],["--a","Middle of 31",p.m+" s"]]:strip?[["--h3","macOS says",p.heat]]:lines.map(q=>[q.color,q.short,p[q.key]+" "+unit.trim()]);
+      if(D.battery.some(([a,b])=>p.t>=a&&p.t<=b))b.textContent+=", on battery";
+      for(const [c,n,v] of say){const r=document.createElement("div"),i=document.createElement("i");i.style.background=`var(${c})`;r.append(i,`${n}: ${v}`);tip.append(r)}
+      tip.style.display="block";tip.style.left=Math.min(Math.max(x+12,0),W-tip.offsetWidth-4)+"px";if(x+12+tip.offsetWidth>W)tip.style.left=x-12-tip.offsetWidth+"px"};
+    const hide=()=>{tip.style.display="none";cross.setAttribute("visibility","hidden")};
+    s.onpointermove=e=>{const t=(e.clientX-s.getBoundingClientRect().left-L)/(W-L-r)*D.span;let a=0,z=list.length-1;while(a<z){const m=(a+z)>>1;list[m].t<t?a=m+1:z=m}show(a&&t-list[a-1].t<list[a].t-t?a-1:a)};
+    s.onpointerleave=s.onblur=hide;s.onfocus=()=>{if(s.matches(":focus-visible"))show(k)};
+    s.onkeydown=e=>{const g={ArrowLeft:-1,ArrowRight:1,PageDown:60,PageUp:-60}[e.key];if(g){e.preventDefault();show(k+g)}};
+  };
+  charts.push(draw);draw();
+}
+const P=D.points,C=v=>Math.round(v)+" °C";
+chart("heat",{high:290,top:100,unit:" °C",step:20,name:"Temperature of chip, disk and battery over the whole calculation",
+  limits:[[D.limits.chip,`Chip limit ${D.limits.chip} °C`],[D.limits.disk,`Disk limit ${D.limits.disk} °C`,true],[D.limits.battery,`Battery limit ${D.limits.battery} °C`]],
+  lines:[{key:"chip",short:"Chip",color:"--b",of:P,label:v=>"Chip "+C(v),dy:-9},{key:"disk",short:"Disk",color:"--c",of:P,label:v=>"Disk "+C(v),dy:10},{key:"battery",short:"Battery",color:"--a",of:P,label:v=>"Battery "+C(v),dy:14}]});
+chart("load",{high:220,top:100,unit:" %",step:25,name:"Load of the graphics chip and the processor",
+  lines:[{key:"gpu",short:"Graphics chip",color:"--a",of:P,label:v=>"Graphics "+Math.round(v)+" %"},{key:"cpu",short:"Processor",color:"--b",of:P,label:v=>"Processor "+Math.round(v)+" %"}]});
+chart("time",{high:270,top:120,unit:" s",step:30,dots:true,name:"Seconds for every picture",lines:[{key:"m",color:"--a",of:D.shots,label:v=>"Last "+Math.round(v)+" s"}]});
+const LEVEL={nominal:["Normal","--h1"],moderate:["Moderate heat","--h2"],heavy:["Heavy heat","--h3"],trapping:["Critical heat","--h3"],sleeping:["Critical heat","--h3"]};
+for(const k in D.share){const li=document.createElement("li"),i=document.createElement("i");i.className="box";i.style.background=`var(${LEVEL[k][1]})`;li.append(i,`${LEVEL[k][0]}, ${D.share[k]} % of the time${D.each[k]?`, ${D.each[k]} s per picture`:""}`);document.getElementById("levels").append(li)}
+chart("slow",{high:40,name:"Heat level that macOS reported",unit:"",strip:(s,X,h)=>{
+  let a=null;const end=p=>{if(a)el("rect",{x:X(a.t),y:8,width:Math.max(X(p)-X(a.t),.5),height:h-12,fill:`var(${LEVEL[a.heat][1]})`},s)};
+  let last=null;for(const p of P){if(!p){end(last.t+1);a=null;continue}if(!a||p.heat!==a.heat){if(a)end(p.t);a=p}last=p}end(Math.min(last.t+1,D.span))}});
+const f=(v,n=0)=>v==null?"":v.toFixed(n),T=document.getElementById("table");
+const row=(c,tag)=>{const tr=document.createElement("tr");for(const v of c){const q=document.createElement(tag);q.textContent=v;tr.append(q)}T.append(tr)};
+row(["Hour","Chip, hottest °C","Battery °C","Disk °C","Graphics chip %","Processor %","Pictures","Seconds each","Slowest, s"],"th");
+for(const h of D.hours)row([h.hour,f(h.chip,1),f(h.battery,1),f(h.disk,1),f(h.gpu),f(h.cpu),h.count,f(h.s,1),f(h.longest,1)],"td");
+let wait;addEventListener("resize",()=>{clearTimeout(wait);wait=setTimeout(()=>charts.forEach(d=>d()),120)});
+</script>
+</html>

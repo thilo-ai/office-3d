@@ -284,6 +284,10 @@ def fixtures(p):
     )
 
 
+# Heights in the bathrooms: the ledge behind the toilet, the glass of the shower, the edge of the basins, the tank, the bowl, the tub.
+BATHROOM = dict(ledge=112, glass=206, basin=92, tank=81, bowl=45, tub=56)              # ours, not measured
+
+
 # Lower and upper edge of the radiators, in the order above. Only the 55 is measured.
 RADIATOR_H = [(10, 72), (10, 72), (10, 72), (12, 55), (12, 55)]
 COOLER_H = (218, 246)               # estimate

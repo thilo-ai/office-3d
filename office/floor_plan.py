@@ -18,6 +18,7 @@ WIDTH, HEIGHT = 1960, 1270
 INK, PAPER, WALL, SOFT = "#1f2328", "#ffffff", "#3d434b", "#8a9099"
 CHANGED, SAME, CALCULATED = "#c8321e", "#1a7f4b", "#6b3fc0"
 GHOST = "#f3a79b"
+PLAIN, SOFT_PLAIN = "#0b5cad", "#6b7785"      # sizes on the plan for the PDF: measured, not measured
 FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 
 
@@ -36,8 +37,8 @@ def was(size):
 
 
 class Sheet:
-    def __init__(self):
-        self.parts = []
+    def __init__(self, plain=False):
+        self.parts, self.plain = [], plain               # plain: one colour, and no word about the first plan
 
     def add(self, text):
         self.parts.append(text)
@@ -74,7 +75,7 @@ class Sheet:
         """
         size = SIZES[key]
         group = kind(size)
-        colour = COLOUR[group]
+        colour = COLOUR[group] if not self.plain else PLAIN if size.source == TAPE else SOFT_PLAIN
         weight = 2.0 if group == "changed" else 1.3
         ends = ((at, a), (at, b)) if vertical else ((a, at), (b, at))
         self.line(*ends[0], *ends[1], colour, weight)
@@ -82,6 +83,8 @@ class Sheet:
             self.line(x - 4, y + 4, x + 4, y - 4, colour, weight)
         number = f"({size.now})" if group == "kept" else f"= {size.now}" if group == "calculated" else str(size.now)
         old = was(size) if group in ("changed", "calculated") else None
+        if self.plain:
+            old, number = None, str(size.now) if size.source == TAPE else f"({size.now})"
         big = 17 if group != "kept" else 14
         bold = 700 if group != "kept" else 400
         mid = (a + b) / 2 + shift
@@ -108,6 +111,8 @@ class Sheet:
 
     def room(self, x, y, name, note, size=19):
         self.text(x, y, name, size, INK, 700)
+        if self.plain:
+            note = note.split(",")[0]
         if note:
             self.text(x, y + 18, note, 13, "#59606a")
 
@@ -136,6 +141,7 @@ def fixtures(d, p):
 
 
 def draw():
+    """The plan with the differences to the first one."""
     d, p, old = Sheet(), layout(), layout("first")
     s, kx = p["south"], p["kx"]
 
@@ -149,6 +155,15 @@ def draw():
         d.rect(box, GHOST)
     d.add("</g>")
     fixtures(d, p)
+    walls_and_doors(d, p)
+    names(d, p)
+    dimensions(d, p)
+    remarks(d, p)
+    return page(d)
+
+
+def walls_and_doors(d, p):
+    s = p["south"]
     d.line(-160, 0, -160, s, WALL, 1.5)
     for box in p["walls"]:
         d.rect(box, WALL, WALL, 0.6)
@@ -180,7 +195,9 @@ def draw():
     x0, y0, x1, y1 = p["storage"]
     d.line(x0, y0, x1, y0, INK, 2.5)
 
-    # Rooms
+
+def names(d, p):
+    kx = p["kx"]
     d.room(120, 128, "Small office", "9.9 m², was 10.3")
     d.room(300, 372, "Big office", "31.2 m² with the kitchen")
     d.room(1335, 118, "Office for three", "12.7 m², was 13.4")
@@ -201,6 +218,13 @@ def draw():
     d.text(kx - 40, 325, "kitchen", 12, "#59606a", halo=False)
     d.text(kx - 40, 339, "wall", 12, "#59606a", halo=False)
 
+
+def dimensions(d, p):
+    s, kx = p["south"], p["kx"]
+    kn, ks = p["kitchen"]
+    dx0, dx1 = p["door"]
+    t0, t1 = p["td"]
+    x0, _, x1, _ = p["storage"]
     # Small office
     d.dim("small_w", 0, 478, 26, side=1, shift=135)
     d.dim("small_d", 0, 208, 262, vertical=True, shift=-52)
@@ -211,7 +235,7 @@ def draw():
     d.dim("small_to_door", 0, dx0, 180, side=-1, shift=-20, one_line=True)
     d.dim("small_door", dx0, dx1, 180, side=-1)
     d.dim("small_after_door", dx1, 478, 180, side=-1)
-    d.text((dx0 + dx1) / 2, 240, f"{DOOR_CLEAR} clear", 13, SAME, 700)
+    d.text((dx0 + dx1) / 2, 240, f"{DOOR_CLEAR} clear", 13, PLAIN if d.plain else SAME, 700)
 
     # Big office
     yb = p["y_big"]
@@ -277,6 +301,9 @@ def draw():
     d.dim("storage_w", x0, x1, 342, side=1)
     d.dim("terrace_d", -160, -20, 500, side=-1)
 
+
+def remarks(d, p):
+    s = p["south"]
     # The diagonal, and the four places to look at
     d.line(0, 0, 478, 208, CHANGED, 0.9, 'stroke-dasharray="2 4"')
     d.text(150, 58, f"diagonal {DIAGONAL_SMALL_OFFICE}", 12, CHANGED, 400, turn=23.5)
@@ -321,6 +348,9 @@ def draw():
     for i in range(3):
         d.line(1365 + i * 100, s + 278, 1365 + i * 100, s + 285, INK, 1.5)
         d.text(1365 + i * 100, s + 270, f"{i} m", 13)
+
+
+def page(d):
     body = "\n".join(d.parts)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
             f'width="{WIDTH}" height="{HEIGHT}" font-family="{FONT}">\n'
